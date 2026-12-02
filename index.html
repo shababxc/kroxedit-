@@ -20,6 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script>document.documentElement.classList.add("js");</script>
     <style>
       :root {
         --bg: #071426;
@@ -79,6 +80,49 @@
       .navlinks a.btn-primary { color: var(--btn-ink); }
       .navlinks a.btn-primary:hover { color: var(--btn-ink); }
 
+      /* ---------- Language switcher ---------- */
+      .lang-switch { position: relative; flex: none; }
+      .lang-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        min-height: 40px; padding: 6px 12px;
+        background: rgba(148, 197, 255, 0.07);
+        border: 1px solid var(--panel-border);
+        border-radius: 10px;
+        color: var(--ink);
+        font-family: inherit; font-size: 0.95rem; font-weight: 600;
+        cursor: pointer; white-space: nowrap;
+      }
+      .lang-btn:hover { background: rgba(148, 197, 255, 0.13); }
+      .lang-btn svg { flex: none; }
+      .lang-btn .chev { transition: transform 0.2s ease; }
+      .lang-switch.open .lang-btn .chev { transform: rotate(180deg); }
+      .lang-cur-full, .lang-cur-code { white-space: nowrap; }
+      .lang-cur-code { display: none; }
+      .lang-menu {
+        position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+        min-width: 172px; padding: 6px;
+        background: #0b1e38;
+        border: 1px solid var(--panel-border);
+        border-radius: 12px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+        opacity: 0; visibility: hidden; transform: translateY(-4px);
+        transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      }
+      .lang-switch.open .lang-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+      .lang-opt {
+        display: flex; align-items: center; gap: 9px; width: 100%;
+        min-height: 40px; padding: 9px 10px;
+        background: none; border: 0; border-radius: 8px;
+        color: var(--muted);
+        font-family: inherit; font-size: 0.98rem; font-weight: 500;
+        cursor: pointer; text-align: left; white-space: nowrap;
+      }
+      .lang-opt:hover { background: rgba(148, 197, 255, 0.1); color: var(--ink); }
+      .lang-opt .check { margin-left: auto; opacity: 0; flex: none; }
+      .lang-opt.active { color: var(--ink); }
+      .lang-opt.active .check { opacity: 1; }
+
+
       /* ---------- Buttons ---------- */
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 9px;
@@ -90,8 +134,25 @@
         background: linear-gradient(180deg, #5ccbfb, #2ea9ec);
         color: var(--btn-ink);
         box-shadow: 0 10px 28px rgba(46, 169, 236, 0.35);
+        position: relative;
+        overflow: hidden;
       }
       .btn-primary:hover { filter: brightness(1.07); }
+      /* Button shine: সাদা আলোর ঝলক বাম থেকে ডানে দৌড়ে যায় */
+      .btn-primary::after {
+        content: "";
+        position: absolute; top: 0; bottom: 0; left: 0;
+        width: 45%;
+        background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        transform: translateX(-240%) skewX(-18deg);
+        animation: btn-shine 2.8s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes btn-shine {
+        0% { transform: translateX(-240%) skewX(-18deg); }
+        55% { transform: translateX(340%) skewX(-18deg); }
+        100% { transform: translateX(340%) skewX(-18deg); }
+      }
       .btn-small { min-height: 40px; padding: 6px 18px; font-size: 0.98rem; border-radius: 10px; }
       .btn-ghost {
         background: rgba(148, 197, 255, 0.07); color: var(--ink);
@@ -240,10 +301,42 @@
       .foot-in a { color: var(--muted); text-decoration: none; }
       .foot-in a:hover { color: var(--cyan-soft); }
 
+      /* ---------- Scroll reveal: কার্ডগুলো নিচ থেকে ভেসে ওঠে ---------- */
+      html.js .card,
+      html.js details.acc,
+      html.js .codewin {
+        opacity: 0;
+        transform: translateY(26px);
+        transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+        will-change: opacity, transform;
+      }
+      html.js .card.inview,
+      html.js details.acc.inview,
+      html.js .codewin.inview {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        html.js .card,
+        html.js details.acc,
+        html.js .codewin {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+        .btn-primary::after { animation: none; }
+        .lang-menu, .lang-btn .chev { transition: none; }
+      }
+
       @media (max-width: 680px) {
         .grid { grid-template-columns: 1fr; }
         .steps { grid-template-columns: 1fr; }
         .navlinks a:not(.btn) { display: none; }
+        .lang-cur-full { display: none; }
+        .lang-cur-code { display: inline; }
+        .lang-btn { padding: 6px 9px; gap: 5px; }
         section { padding: 48px 0; }
         .hero { padding-top: 42px; }
         .btn { width: 100%; }
@@ -264,12 +357,21 @@
             <span class="brand-sub">Code Editor</span>
           </span>
         </a>
-        <nav class="navlinks" aria-label="পেজের অংশসমূহ">
-          <a href="#features">ফিচার</a>
-          <a href="#how">কীভাবে</a>
-          <a href="#setup">সেটআপ</a>
-          <a href="#faq">জিজ্ঞাসা</a>
-          <a class="btn btn-primary btn-small" href="https://drive.google.com/file/d/1n4GfxfFVIQ1EauHXimjEo3lXFAHhulGP/view" target="_blank" rel="noopener">ডাউনলোড</a>
+        <div class="lang-switch" id="langSwitch">
+          <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="ভাষা বেছে নিন">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
+            <span class="lang-cur-full" id="langCurFull">বাংলা</span>
+            <span class="lang-cur-code" id="langCurCode">BN</span>
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu" role="listbox" aria-label="Language"></div>
+        </div>
+        <nav class="navlinks" id="mainNav" aria-label="পেজের অংশসমূহ">
+          <a href="#features" data-i18n="navFeatures">ফিচার</a>
+          <a href="#how" data-i18n="navHow">কীভাবে</a>
+          <a href="#setup" data-i18n="navSetup">সেটআপ</a>
+          <a href="#faq" data-i18n="navFaq">জিজ্ঞাসা</a>
+          <a class="btn btn-primary btn-small" href="KroxEdit_v2.0.apk" download data-i18n="navDownload">ডাউনলোড</a>
         </nav>
       </div>
     </header>
@@ -282,18 +384,18 @@
             <svg width="88" height="88" viewBox="0 0 38 38" aria-hidden="true"><path fill="#E2ECF7" d="M10,2 L28,2 A8,8 0 0,1 36,10 L36,28 A8,8 0 0,1 28,36 L10,36 A8,8 0 0,1 2,28 L2,10 A8,8 0 0,1 10,2 Z"/><path fill="#0EA5E9" d="M12.5,13.5 L6.5,19 L12.5,24.5 L14.4,22.6 L10.3,19 L14.4,15.4 Z"/><path fill="#1E3A8A" d="M16.5,9.5 L20,9.5 L20,28.5 L16.5,28.5 Z"/><path fill="#0284C7" d="M20,19 L27.5,9.5 L31.5,9.5 L23.5,19 L31.5,28.5 L27.5,28.5 Z"/></svg>
           </div>
         </div>
-        <div><span class="version-chip">নতুন · ভার্সন 2.0 — AI Bug Fixer-সহ</span></div>
-        <h1>ফোনেই কোড লিখুন,<br />ভুল ঠিক করবে <span class="accent">AI</span></h1>
-        <p class="sub">কম্পিউটার ছাড়াই Android ফোনে কোড লিখুন। Run করলেই লাইভ প্রিভিউ, ভুল ধরা পড়বে সাথে সাথে — আর AI Bug Fixer ঠিক করে দেবে।</p>
+        <div><span class="version-chip" data-i18n="chip">নতুন · ভার্সন 2.0 — AI Bug Fixer-সহ</span></div>
+        <h1 data-i18n="heroTitle">ফোনেই কোড লিখুন,<br />ভুল ঠিক করবে <span class="accent">AI</span></h1>
+        <p class="sub" data-i18n="heroSub">কম্পিউটার ছাড়াই Android ফোনে কোড লিখুন। Run করলেই লাইভ প্রিভিউ, ভুল ধরা পড়বে সাথে সাথে — আর AI Bug Fixer ঠিক করে দেবে।</p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="https://drive.google.com/file/d/1n4GfxfFVIQ1EauHXimjEo3lXFAHhulGP/view" target="_blank" rel="noopener">
+          <a class="btn btn-primary" href="KroxEdit_v2.0.apk" download>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 21h16"/></svg>
-            APK ডাউনলোড করুন
+            <span data-i18n="ctaDownload">APK ডাউনলোড করুন</span>
           </a>
-          <a class="btn btn-ghost" href="#how">কীভাবে কাজ করে</a>
+          <a class="btn btn-ghost" href="#how" data-i18n="ctaHow">কীভাবে কাজ করে</a>
         </div>
-        <p class="meta-line">ভার্সন <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b></p>
-        <p class="dl-note">বোতামে চাপ দিলে Google Drive নতুন ট্যাবে খুলবে — সেখানে ডাউনলোড বোতাম চাপ দিন। virus-scan সতর্কতা দেখালে <b>"Download anyway"</b> চাপ দিন — APK ফাইলের ক্ষেত্রে এটা স্বাভাবিক। তারপর নামানো ফাইলটা খুলে ইনস্টল করুন; Android অনুমতি চাইলে দিয়ে দিন।</p>
+        <p class="meta-line" data-i18n="metaLine">ভার্সন <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b></p>
+        <p class="dl-note" data-i18n="heroNote">বোতামে চাপ দিলেই APK ফাইলটা <b>সরাসরি এই পেজ থেকেই</b> আপনার ফোনে ডাউনলোড হতে শুরু করবে — Drive খুলবে না, Gmail-এ লগইনও লাগবে না। ডাউনলোড শেষ হলে ফাইলটা খুলে ইনস্টল করুন; Android অনুমতি চাইলে দিয়ে দিন।</p>
 
         <div class="codewin" aria-hidden="true">
           <div class="codewin-bar">
@@ -317,38 +419,38 @@
     <!-- Features -->
     <section id="features">
       <div class="wrap">
-        <h2>যা যা করতে পারবেন</h2>
-        <p class="sec-sub">একটা ছোট্ট অ্যাপে পুরো কোডিং পরিবেশ — লেখা, চালানো, ভুল ধরা আর ঠিক করা, সবই ফোনে।</p>
+        <h2 data-i18n="featTitle">যা যা করতে পারবেন</h2>
+        <p class="sec-sub" data-i18n="featSub">একটা ছোট্ট অ্যাপে পুরো কোডিং পরিবেশ — লেখা, চালানো, ভুল ধরা আর ঠিক করা, সবই ফোনে।</p>
         <div class="grid">
           <div class="card">
             <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#38c6f4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/></svg></div>
-            <h3>৩৪টি ভাষা</h3>
-            <p>HTML, CSS, JavaScript, Python, JSON, SVG, Groovy-সহ ৩৪টি ভাষায় সিনট্যাক্স হাইলাইটিং আর অটোকমপ্লিট।</p>
+            <h3 data-i18n="f1t">৩৪টি ভাষা</h3>
+            <p data-i18n="f1p">HTML, CSS, JavaScript, Python, JSON, SVG, Groovy-সহ ৩৪টি ভাষায় সিনট্যাক্স হাইলাইটিং আর অটোকমপ্লিট।</p>
           </div>
           <div class="card">
             <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#38c6f4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6z"/><path d="M18.6 15.2l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></svg></div>
-            <h3>AI Bug Fixer</h3>
-            <p>কোডে ভুল হলে error-এ চাপ দিলেই AI ঠিক সমাধানটা সাজিয়ে দেয়। নিজের ফ্রি API key দিয়েই চলে — Gemini, Groq, OpenRouter-সহ নানা provider।</p>
+            <h3 data-i18n="f2t">AI Bug Fixer</h3>
+            <p data-i18n="f2p">কোডে ভুল হলে error-এ চাপ দিলেই AI ঠিক সমাধানটা সাজিয়ে দেয়। নিজের ফ্রি API key দিয়েই চলে — Gemini, Groq, OpenRouter-সহ নানা provider।</p>
           </div>
           <div class="card">
             <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#38c6f4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10.5 9.8 4.5 2.2-4.5 2.2z" fill="#38c6f4" stroke="none"/></svg></div>
-            <h3>লাইভ প্রিভিউ</h3>
-            <p>কোড Run করলেই সাথে সাথে ফলাফল চোখের সামনে — আলাদা করে ব্রাউজারে যাওয়ার ঝামেলা নেই।</p>
+            <h3 data-i18n="f3t">লাইভ প্রিভিউ</h3>
+            <p data-i18n="f3p">কোড Run করলেই সাথে সাথে ফলাফল চোখের সামনে — আলাদা করে ব্রাউজারে যাওয়ার ঝামেলা নেই।</p>
           </div>
           <div class="card">
             <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#38c6f4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/><path d="M8.8 11h4.4"/></svg></div>
-            <h3>স্মার্ট এরর চেক</h3>
-            <p>ভুলগুলো লাইন নম্বরসহ দেখায়। আসল কোডের ভুল আর লিংক/নেটওয়ার্কের সমস্যা (যেমন 404) আলাদা করে চিনিয়ে দেয় — কোনটা code bug, কোনটা নয়।</p>
+            <h3 data-i18n="f4t">স্মার্ট এরর চেক</h3>
+            <p data-i18n="f4p">ভুলগুলো লাইন নম্বরসহ দেখায়। আসল কোডের ভুল আর লিংক/নেটওয়ার্কের সমস্যা (যেমন 404) আলাদা করে চিনিয়ে দেয় — কোনটা code bug, কোনটা নয়।</p>
           </div>
           <div class="card">
             <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#38c6f4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></div>
-            <h3>বিল্ট-ইন নোট</h3>
-            <p>কোডের পাশাপাশি আইডিয়া, টুকটাক হিসাব আর পরিকল্পনা লিখে রাখুন অ্যাপের ভেতরের নোট সেকশনেই।</p>
+            <h3 data-i18n="f5t">বিল্ট-ইন নোট</h3>
+            <p data-i18n="f5p">কোডের পাশাপাশি আইডিয়া, টুকটাক হিসাব আর পরিকল্পনা লিখে রাখুন অ্যাপের ভেতরের নোট সেকশনেই।</p>
           </div>
           <div class="card">
             <div class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#38c6f4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></div>
-            <h3>লাইট ও ডার্ক থিম</h3>
-            <p>দিনের আলো হোক বা রাতের অন্ধকার — দুটো থিমেই পরিষ্কার, চোখের জন্য আরামদায়ক ইন্টারফেস।</p>
+            <h3 data-i18n="f6t">লাইট ও ডার্ক থিম</h3>
+            <p data-i18n="f6p">দিনের আলো হোক বা রাতের অন্ধকার — দুটো থিমেই পরিষ্কার, চোখের জন্য আরামদায়ক ইন্টারফেস।</p>
           </div>
         </div>
       </div>
@@ -357,23 +459,23 @@
     <!-- How it works -->
     <section class="band-dark" id="how">
       <div class="wrap">
-        <h2>মাত্র ৩ ধাপে শুরু করুন</h2>
-        <p class="sec-sub">ডাউনলোড থেকে প্রথম কোড চালানো — দুই মিনিটের ব্যাপার।</p>
+        <h2 data-i18n="howTitle">মাত্র ৩ ধাপে শুরু করুন</h2>
+        <p class="sec-sub" data-i18n="howSub">ডাউনলোড থেকে প্রথম কোড চালানো — দুই মিনিটের ব্যাপার।</p>
         <div class="steps">
           <div class="card step">
-            <div class="num">১</div>
-            <h3>APK নামান</h3>
-            <p>এই পেজের ডাউনলোড বোতামে চাপ দিন — Google Drive নতুন ট্যাবে খুলবে, সেখান থেকে ফাইলটা নামান। মাত্র 5.5 MB — এক মুহূর্তেই নেমে যাবে।</p>
+            <div class="num" data-i18n="s1n">১</div>
+            <h3 data-i18n="s1t">APK নামান</h3>
+            <p data-i18n="s1p">এই পেজের ডাউনলোড বোতামে চাপ দিন — ফাইলটা সরাসরি আপনার ফোনে নামতে শুরু করবে। মাত্র 5.5 MB — এক মুহূর্তেই নেমে যাবে।</p>
           </div>
           <div class="card step">
-            <div class="num">২</div>
-            <h3>ইনস্টল করুন</h3>
-            <p>নামানো ফাইলটা খুলে ইনস্টল করুন। প্রথমবার ফোন "অজানা উৎস" থেকে ইনস্টলের অনুমতি চাইতে পারে — অনুমতি দিলেই হবে।</p>
+            <div class="num" data-i18n="s2n">২</div>
+            <h3 data-i18n="s2t">ইনস্টল করুন</h3>
+            <p data-i18n="s2p">নামানো ফাইলটা খুলে ইনস্টল করুন। প্রথমবার ফোন "অজানা উৎস" থেকে ইনস্টলের অনুমতি চাইতে পারে — অনুমতি দিলেই হবে।</p>
           </div>
           <div class="card step">
-            <div class="num">৩</div>
-            <h3>কোডিং শুরু করুন</h3>
-            <p>ভাষা বেছে নিয়ে লিখুন, Run করে প্রিভিউ দেখুন। ভুল হলে AI Bug Fixer তো আছেই।</p>
+            <div class="num" data-i18n="s3n">৩</div>
+            <h3 data-i18n="s3t">কোডিং শুরু করুন</h3>
+            <p data-i18n="s3p">ভাষা বেছে নিয়ে লিখুন, Run করে প্রিভিউ দেখুন। ভুল হলে AI Bug Fixer তো আছেই।</p>
           </div>
         </div>
       </div>
@@ -382,60 +484,60 @@
     <!-- Setup -->
     <section id="setup">
       <div class="wrap">
-        <h2>AI Bug Fixer সেটআপ</h2>
-        <p class="sec-sub">AI ফিচারটা চলে আপনার নিজের ফ্রি API key দিয়ে — কোনো টাকা লাগে না, key-টা থাকে আপনার ফোনেই। কার্ডে চাপ দিলে ধাপগুলো খুলবে।</p>
+        <h2 data-i18n="setupTitle">AI Bug Fixer সেটআপ</h2>
+        <p class="sec-sub" data-i18n="setupSub">AI ফিচারটা চলে আপনার নিজের ফ্রি API key দিয়ে — কোনো টাকা লাগে না, key-টা থাকে আপনার ফোনেই। কার্ডে চাপ দিলে ধাপগুলো খুলবে।</p>
         <details class="acc">
-          <summary>১. Provider বেছে নিন <span class="tag">ফ্রি</span></summary>
+          <summary><span data-i18n="acc1t">১. Provider বেছে নিন</span> <span class="tag" data-i18n="tagFree">ফ্রি</span></summary>
           <div class="acc-body">
-            <p>Fixer-এ পাবেন Google Gemini, Groq, OpenRouter, Mistral AI আর Hugging Face — যেকোনো একটার ফ্রি অ্যাকাউন্টই যথেষ্ট।</p>
-            <p>গতির দিক থেকে Groq সবচেয়ে দ্রুত — নতুন হলে ওটা দিয়েই শুরু করুন।</p>
+            <p data-i18n="acc1p1">Fixer-এ পাবেন Google Gemini, Groq, OpenRouter, Mistral AI আর Hugging Face — যেকোনো একটার ফ্রি অ্যাকাউন্টই যথেষ্ট।</p>
+            <p data-i18n="acc1p2">গতির দিক থেকে Groq সবচেয়ে দ্রুত — নতুন হলে ওটা দিয়েই শুরু করুন।</p>
           </div>
         </details>
         <details class="acc">
-          <summary>২. API Key বসান <span class="tag">একবারই</span></summary>
+          <summary><span data-i18n="acc2t">২. API Key বসান</span> <span class="tag" data-i18n="tagOnce">একবারই</span></summary>
           <div class="acc-body">
-            <p>Provider-এর সাইট থেকে ফ্রি key নিয়ে Fixer স্ক্রিনে বসিয়ে দিন। একবার বসালেই হবে — প্রতিবার লাগবে না।</p>
-            <p>Key আপনার ফোনেই নিরাপদে সংরক্ষিত থাকে; কোনো আলাদা সার্ভারে পাঠানো হয় না।</p>
+            <p data-i18n="acc2p1">Provider-এর সাইট থেকে ফ্রি key নিয়ে Fixer স্ক্রিনে বসিয়ে দিন। একবার বসালেই হবে — প্রতিবার লাগবে না।</p>
+            <p data-i18n="acc2p2">Key আপনার ফোনেই নিরাপদে সংরক্ষিত থাকে; কোনো আলাদা সার্ভারে পাঠানো হয় না।</p>
           </div>
         </details>
-        <p style="color: var(--muted); margin: 16px 0 0;">Key না বসালেও বাকি সব ফিচার — এডিটর, প্রিভিউ, এরর চেক — পুরোপুরি চলবে।</p>
+        <p style="color: var(--muted); margin: 16px 0 0;" data-i18n="setupNote">Key না বসালেও বাকি সব ফিচার — এডিটর, প্রিভিউ, এরর চেক — পুরোপুরি চলবে।</p>
       </div>
     </section>
 
     <!-- FAQ -->
     <section class="band-dark" id="faq">
       <div class="wrap">
-        <h2>সাধারণ জিজ্ঞাসা</h2>
-        <p class="sec-sub">সবচেয়ে বেশি যেসব প্রশ্ন আসে।</p>
+        <h2 data-i18n="faqTitle">সাধারণ জিজ্ঞাসা</h2>
+        <p class="sec-sub" data-i18n="faqSub">সবচেয়ে বেশি যেসব প্রশ্ন আসে।</p>
         <details class="acc">
-          <summary>কম্পিউটার লাগবে কি?</summary>
+          <summary data-i18n="q1">কম্পিউটার লাগবে কি?</summary>
           <div class="acc-body">
-            <p>না। Krox Edit পুরোপুরি Android ফোনেই চলে — কোড লেখা, Run করা, প্রিভিউ দেখা, সবকিছু ফোন থেকেই।</p>
+            <p data-i18n="a1">না। Krox Edit পুরোপুরি Android ফোনেই চলে — কোড লেখা, Run করা, প্রিভিউ দেখা, সবকিছু ফোন থেকেই।</p>
           </div>
         </details>
         <details class="acc">
-          <summary>টাকা লাগবে কি?</summary>
+          <summary data-i18n="q2">টাকা লাগবে কি?</summary>
           <div class="acc-body">
-            <p>অ্যাপটি ব্যবহার করতে টাকা লাগে না। AI Bug Fixer-এর জন্য শুধু নিজের একটা ফ্রি API key লাগে — Gemini বা Groq-এর ফ্রি key দিয়েই চলবে।</p>
+            <p data-i18n="a2">অ্যাপটি ব্যবহার করতে টাকা লাগে না। AI Bug Fixer-এর জন্য শুধু নিজের একটা ফ্রি API key লাগে — Gemini বা Groq-এর ফ্রি key দিয়েই চলবে।</p>
           </div>
         </details>
         <details class="acc">
-          <summary>কোন কোন ভাষায় কোড লেখা যাবে?</summary>
+          <summary data-i18n="q3">কোন কোন ভাষায় কোড লেখা যাবে?</summary>
           <div class="acc-body">
-            <p>মোট ৩৪টি ভাষা — HTML, CSS, JavaScript, Python, JSON, SVG, Groovy-সহ আরও অনেক। প্রতিটিতেই সিনট্যাক্স হাইলাইটিং পাবেন, আর HTML, CSS, JavaScript, Python, JSON ও SVG-তে পাবেন এরর চেক ও AI Bug Fixer।</p>
+            <p data-i18n="a3">মোট ৩৪টি ভাষা — HTML, CSS, JavaScript, Python, JSON, SVG, Groovy-সহ আরও অনেক। প্রতিটিতেই সিনট্যাক্স হাইলাইটিং পাবেন, আর HTML, CSS, JavaScript, Python, JSON ও SVG-তে পাবেন এরর চেক ও AI Bug Fixer।</p>
           </div>
         </details>
         <details class="acc">
-          <summary>ইনস্টল করতে সমস্যা হলে কী করব?</summary>
+          <summary data-i18n="q4">ইনস্টল করতে সমস্যা হলে কী করব?</summary>
           <div class="acc-body">
-            <p>ডাউনলোড বোতামে চাপ দিলে Google Drive নতুন ট্যাবে খোলে — সেখানে ডাউনলোড বোতাম চাপুন। Drive মাঝে মাঝে virus-scan সতর্কতা দেখায় — APK ফাইলের ক্ষেত্রে এটা একদম স্বাভাবিক। "Download anyway" চাপ দিলেই ফাইলটা নামবে।</p>
-            <p>তারপর Play Store-এর বাইরে থেকে APK ইনস্টল করতে ফোন প্রথমবার অনুমতি চাইতে পারে — সেটিংস থেকে "এই উৎস থেকে অনুমতি দিন" চালু করলেই ইনস্টল হবে। তবু সমস্যা হলে আমাদের ইমেইল করুন: <a href="mailto:supportkroxlabs@gmail.com">supportkroxlabs@gmail.com</a></p>
+            <p data-i18n="a4p1">ডাউনলোড বোতামে চাপ দিলেই ফাইলটা সরাসরি এই পেজ থেকে আপনার ফোনে নামতে শুরু করবে — Drive খুলবে না, Gmail-এ লগইনও লাগবে না। ডাউনলোড শেষ হলে নোটিফিকেশন বা Downloads ফোল্ডার থেকে ফাইলটা খুলুন।</p>
+            <p data-i18n="a4p2">তারপর Play Store-এর বাইরে থেকে APK ইনস্টল করতে ফোন প্রথমবার অনুমতি চাইতে পারে — সেটিংস থেকে "এই উৎস থেকে অনুমতি দিন" চালু করলেই ইনস্টল হবে। তবু সমস্যা হলে আমাদের ইমেইল করুন: <a href="mailto:supportkroxlabs@gmail.com">supportkroxlabs@gmail.com</a></p>
           </div>
         </details>
         <details class="acc">
-          <summary>নতুন আপডেট পাব কীভাবে?</summary>
+          <summary data-i18n="q5">নতুন আপডেট পাব কীভাবে?</summary>
           <div class="acc-body">
-            <p>নতুন ভার্সন এলে এই পেজ থেকেই আবার APK নামিয়ে ইনস্টল করলেই আপডেট হয়ে যাবে — আপনার ফাইল আর সেটিংস থেকে যাবে।</p>
+            <p data-i18n="a5">নতুন ভার্সন এলে এই পেজ থেকেই আবার APK নামিয়ে ইনস্টল করলেই আপডেট হয়ে যাবে — আপনার ফাইল আর সেটিংস থেকে যাবে।</p>
           </div>
         </details>
       </div>
@@ -444,14 +546,14 @@
     <!-- Final CTA -->
     <section class="final" id="download">
       <div class="wrap">
-        <h2>এখনই শুরু করুন</h2>
-        <p class="sec-sub">ডাউনলোড করুন। দুই মিনিটে সেটআপ শেষ।</p>
-        <a class="btn btn-primary" href="https://drive.google.com/file/d/1n4GfxfFVIQ1EauHXimjEo3lXFAHhulGP/view" target="_blank" rel="noopener">
+        <h2 data-i18n="finalTitle">এখনই শুরু করুন</h2>
+        <p class="sec-sub" data-i18n="finalSub">ডাউনলোড করুন। দুই মিনিটে সেটআপ শেষ।</p>
+        <a class="btn btn-primary" href="KroxEdit_v2.0.apk" download>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 21h16"/></svg>
-          APK ডাউনলোড করুন
+          <span data-i18n="ctaDownload">APK ডাউনলোড করুন</span>
         </a>
-        <p class="meta-line">ভার্সন <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b></p>
-        <p class="dl-note">বোতাম চাপলে Drive নতুন ট্যাবে খুলবে — সেখানে ডাউনলোড বোতাম চাপুন। virus-scan সতর্কতা দেখালে <b>"Download anyway"</b> চাপ দিন — APK-র ক্ষেত্রে এটা স্বাভাবিক।</p>
+        <p class="meta-line" data-i18n="metaLine">ভার্সন <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b></p>
+        <p class="dl-note" data-i18n="finalNote">বোতাম চাপলেই ডাউনলোড <b>সরাসরি এই পেজ থেকে</b> শুরু হবে — Drive বা Gmail লাগবে না।</p>
       </div>
     </section>
 
@@ -466,5 +568,415 @@
         <span><a href="mailto:supportkroxlabs@gmail.com">supportkroxlabs@gmail.com</a> &nbsp;·&nbsp; © 2026 Krox Labs</span>
       </div>
     </footer>
+
+    <script>
+      (function () {
+        var els = Array.prototype.slice.call(
+          document.querySelectorAll(".card, details.acc, .codewin")
+        );
+        if (!els.length) return;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduceMotion || !("IntersectionObserver" in window)) {
+          els.forEach(function (el) { el.classList.add("inview"); });
+          return;
+        }
+        // একই সারির কার্ডগুলো একটু পর পর ভেসে উঠবে (stagger)
+        var counts = new Map();
+        els.forEach(function (el) {
+          var i = counts.get(el.parentElement) || 0;
+          counts.set(el.parentElement, i + 1);
+          el.style.transitionDelay = Math.min(i, 4) * 80 + "ms";
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("inview");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+        els.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
+    <script>
+      (function () {
+        var LANGS = {
+          bn: { name: "বাংলা", code: "BN" },
+          en: { name: "English", code: "EN" },
+          pt: { name: "Português", code: "PT" },
+          es: { name: "Español", code: "ES" }
+        };
+        var T = {
+          bn: {
+            title: "Krox Edit — ফোনেই কোড এডিটর | APK ডাউনলোড",
+            metaDesc: "Krox Edit — Android ফোনের জন্য হালকা ও শক্তিশালী কোড এডিটর। ৩৪টি ভাষা, লাইভ প্রিভিউ, স্মার্ট এরর চেক আর AI Bug Fixer। ভার্সন 2.0 • 5.5 MB • Android 6.0+",
+            ogTitle: "Krox Edit — ফোনেই কোড লিখুন, ভুল ঠিক করবে AI",
+            ogDesc: "Android-এর জন্য কোড এডিটর: ৩৪টি ভাষা, লাইভ প্রিভিউ, স্মার্ট এরর চেক ও AI Bug Fixer। ভার্সন 2.0 • মাত্র 5.5 MB • Android 6.0+",
+            navLabel: "পেজের অংশসমূহ",
+            langLabel: "ভাষা বেছে নিন",
+            navFeatures: "ফিচার",
+            navHow: "কীভাবে",
+            navSetup: "সেটআপ",
+            navFaq: "জিজ্ঞাসা",
+            navDownload: "ডাউনলোড",
+            chip: "নতুন · ভার্সন 2.0 — AI Bug Fixer-সহ",
+            heroTitle: "ফোনেই কোড লিখুন,<br />ভুল ঠিক করবে <span class=\"accent\">AI</span>",
+            heroSub: "কম্পিউটার ছাড়াই Android ফোনে কোড লিখুন। Run করলেই লাইভ প্রিভিউ, ভুল ধরা পড়বে সাথে সাথে — আর AI Bug Fixer ঠিক করে দেবে।",
+            ctaDownload: "APK ডাউনলোড করুন",
+            ctaHow: "কীভাবে কাজ করে",
+            metaLine: "ভার্সন <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b>",
+            heroNote: "বোতামে চাপ দিলেই APK ফাইলটা <b>সরাসরি এই পেজ থেকেই</b> আপনার ফোনে ডাউনলোড হতে শুরু করবে — Drive খুলবে না, Gmail-এ লগইনও লাগবে না। ডাউনলোড শেষ হলে ফাইলটা খুলে ইনস্টল করুন; Android অনুমতি চাইলে দিয়ে দিন।",
+            featTitle: "যা যা করতে পারবেন",
+            featSub: "একটা ছোট্ট অ্যাপে পুরো কোডিং পরিবেশ — লেখা, চালানো, ভুল ধরা আর ঠিক করা, সবই ফোনে।",
+            f1t: "৩৪টি ভাষা",
+            f1p: "HTML, CSS, JavaScript, Python, JSON, SVG, Groovy-সহ ৩৪টি ভাষায় সিনট্যাক্স হাইলাইটিং আর অটোকমপ্লিট।",
+            f2t: "AI Bug Fixer",
+            f2p: "কোডে ভুল হলে error-এ চাপ দিলেই AI ঠিক সমাধানটা সাজিয়ে দেয়। নিজের ফ্রি API key দিয়েই চলে — Gemini, Groq, OpenRouter-সহ নানা provider।",
+            f3t: "লাইভ প্রিভিউ",
+            f3p: "কোড Run করলেই সাথে সাথে ফলাফল চোখের সামনে — আলাদা করে ব্রাউজারে যাওয়ার ঝামেলা নেই।",
+            f4t: "স্মার্ট এরর চেক",
+            f4p: "ভুলগুলো লাইন নম্বরসহ দেখায়। আসল কোডের ভুল আর লিংক/নেটওয়ার্কের সমস্যা (যেমন 404) আলাদা করে চিনিয়ে দেয় — কোনটা code bug, কোনটা নয়।",
+            f5t: "বিল্ট-ইন নোট",
+            f5p: "কোডের পাশাপাশি আইডিয়া, টুকটাক হিসাব আর পরিকল্পনা লিখে রাখুন অ্যাপের ভেতরের নোট সেকশনেই।",
+            f6t: "লাইট ও ডার্ক থিম",
+            f6p: "দিনের আলো হোক বা রাতের অন্ধকার — দুটো থিমেই পরিষ্কার, চোখের জন্য আরামদায়ক ইন্টারফেস।",
+            howTitle: "মাত্র ৩ ধাপে শুরু করুন",
+            howSub: "ডাউনলোড থেকে প্রথম কোড চালানো — দুই মিনিটের ব্যাপার।",
+            s1n: "১",
+            s1t: "APK নামান",
+            s1p: "এই পেজের ডাউনলোড বোতামে চাপ দিন — ফাইলটা সরাসরি আপনার ফোনে নামতে শুরু করবে। মাত্র 5.5 MB — এক মুহূর্তেই নেমে যাবে।",
+            s2n: "২",
+            s2t: "ইনস্টল করুন",
+            s2p: "নামানো ফাইলটা খুলে ইনস্টল করুন। প্রথমবার ফোন \"অজানা উৎস\" থেকে ইনস্টলের অনুমতি চাইতে পারে — অনুমতি দিলেই হবে।",
+            s3n: "৩",
+            s3t: "কোডিং শুরু করুন",
+            s3p: "ভাষা বেছে নিয়ে লিখুন, Run করে প্রিভিউ দেখুন। ভুল হলে AI Bug Fixer তো আছেই।",
+            setupTitle: "AI Bug Fixer সেটআপ",
+            setupSub: "AI ফিচারটা চলে আপনার নিজের ফ্রি API key দিয়ে — কোনো টাকা লাগে না, key-টা থাকে আপনার ফোনেই। কার্ডে চাপ দিলে ধাপগুলো খুলবে।",
+            acc1t: "১. Provider বেছে নিন",
+            tagFree: "ফ্রি",
+            acc1p1: "Fixer-এ পাবেন Google Gemini, Groq, OpenRouter, Mistral AI আর Hugging Face — যেকোনো একটার ফ্রি অ্যাকাউন্টই যথেষ্ট।",
+            acc1p2: "গতির দিক থেকে Groq সবচেয়ে দ্রুত — নতুন হলে ওটা দিয়েই শুরু করুন।",
+            acc2t: "২. API Key বসান",
+            tagOnce: "একবারই",
+            acc2p1: "Provider-এর সাইট থেকে ফ্রি key নিয়ে Fixer স্ক্রিনে বসিয়ে দিন। একবার বসালেই হবে — প্রতিবার লাগবে না।",
+            acc2p2: "Key আপনার ফোনেই নিরাপদে সংরক্ষিত থাকে; কোনো আলাদা সার্ভারে পাঠানো হয় না।",
+            setupNote: "Key না বসালেও বাকি সব ফিচার — এডিটর, প্রিভিউ, এরর চেক — পুরোপুরি চলবে।",
+            faqTitle: "সাধারণ জিজ্ঞাসা",
+            faqSub: "সবচেয়ে বেশি যেসব প্রশ্ন আসে।",
+            q1: "কম্পিউটার লাগবে কি?",
+            a1: "না। Krox Edit পুরোপুরি Android ফোনেই চলে — কোড লেখা, Run করা, প্রিভিউ দেখা, সবকিছু ফোন থেকেই।",
+            q2: "টাকা লাগবে কি?",
+            a2: "অ্যাপটি ব্যবহার করতে টাকা লাগে না। AI Bug Fixer-এর জন্য শুধু নিজের একটা ফ্রি API key লাগে — Gemini বা Groq-এর ফ্রি key দিয়েই চলবে।",
+            q3: "কোন কোন ভাষায় কোড লেখা যাবে?",
+            a3: "মোট ৩৪টি ভাষা — HTML, CSS, JavaScript, Python, JSON, SVG, Groovy-সহ আরও অনেক। প্রতিটিতেই সিনট্যাক্স হাইলাইটিং পাবেন, আর HTML, CSS, JavaScript, Python, JSON ও SVG-তে পাবেন এরর চেক ও AI Bug Fixer।",
+            q4: "ইনস্টল করতে সমস্যা হলে কী করব?",
+            a4p1: "ডাউনলোড বোতামে চাপ দিলেই ফাইলটা সরাসরি এই পেজ থেকে আপনার ফোনে নামতে শুরু করবে — Drive খুলবে না, Gmail-এ লগইনও লাগবে না। ডাউনলোড শেষ হলে নোটিফিকেশন বা Downloads ফোল্ডার থেকে ফাইলটা খুলুন।",
+            a4p2: "তারপর Play Store-এর বাইরে থেকে APK ইনস্টল করতে ফোন প্রথমবার অনুমতি চাইতে পারে — সেটিংস থেকে \"এই উৎস থেকে অনুমতি দিন\" চালু করলেই ইনস্টল হবে। তবু সমস্যা হলে আমাদের ইমেইল করুন: <a href=\"mailto:supportkroxlabs@gmail.com\">supportkroxlabs@gmail.com</a>",
+            q5: "নতুন আপডেট পাব কীভাবে?",
+            a5: "নতুন ভার্সন এলে এই পেজ থেকেই আবার APK নামিয়ে ইনস্টল করলেই আপডেট হয়ে যাবে — আপনার ফাইল আর সেটিংস থেকে যাবে।",
+            finalTitle: "এখনই শুরু করুন",
+            finalSub: "ডাউনলোড করুন। দুই মিনিটে সেটআপ শেষ।",
+            finalNote: "বোতাম চাপলেই ডাউনলোড <b>সরাসরি এই পেজ থেকে</b> শুরু হবে — Drive বা Gmail লাগবে না।"
+          },
+          en: {
+            title: "Krox Edit — Code Editor on Your Phone | Download APK",
+            metaDesc: "Krox Edit — a light, powerful code editor for Android phones. 34 languages, live preview, smart error checking and an AI Bug Fixer. Version 2.0 • 5.5 MB • Android 6.0+",
+            ogTitle: "Krox Edit — Write code on your phone, AI fixes the bugs",
+            ogDesc: "A code editor for Android: 34 languages, live preview, smart error check and AI Bug Fixer. Version 2.0 • Just 5.5 MB • Android 6.0+",
+            navLabel: "Page sections",
+            langLabel: "Choose language",
+            navFeatures: "Features",
+            navHow: "How it works",
+            navSetup: "Setup",
+            navFaq: "FAQ",
+            navDownload: "Download",
+            chip: "New · Version 2.0 — with AI Bug Fixer",
+            heroTitle: "Write code on your phone,<br />let <span class=\"accent\">AI</span> fix the bugs",
+            heroSub: "Write code on your Android phone — no computer needed. Hit Run for an instant live preview, errors are caught right away, and the AI Bug Fixer fixes them for you.",
+            ctaDownload: "Download the APK",
+            ctaHow: "How it works",
+            metaLine: "Version <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b>",
+            heroNote: "Tap the button and the APK starts downloading to your phone <b>directly from this page</b> — no Drive, no Gmail sign-in. When it finishes, open the file and install it; allow permission if Android asks.",
+            featTitle: "Everything you can do",
+            featSub: "A complete coding environment in one small app — write, run, catch errors and fix them, all on your phone.",
+            f1t: "34 languages",
+            f1p: "Syntax highlighting and autocomplete in 34 languages, including HTML, CSS, JavaScript, Python, JSON, SVG and Groovy.",
+            f2t: "AI Bug Fixer",
+            f2p: "Made a mistake? Tap the error and the AI prepares the exact fix. It runs on your own free API key — Gemini, Groq, OpenRouter and more providers.",
+            f3t: "Live preview",
+            f3p: "Run your code and see the result instantly — no need to switch over to a browser.",
+            f4t: "Smart error check",
+            f4p: "Errors are shown with line numbers. It tells real code bugs apart from link/network problems (like a 404) — so you know what is a code bug and what is not.",
+            f5t: "Built-in notes",
+            f5p: "Keep ideas, quick calculations and plans right inside the app, in the notes section next to your code.",
+            f6t: "Light & dark themes",
+            f6p: "Daylight or late night — a clean, comfortable interface in both themes.",
+            howTitle: "Get started in 3 steps",
+            howSub: "From download to running your first code — about two minutes.",
+            s1n: "1",
+            s1t: "Download the APK",
+            s1p: "Tap the download button on this page — the file starts downloading straight to your phone. Only 5.5 MB, so it takes just a moment.",
+            s2n: "2",
+            s2t: "Install it",
+            s2p: "Open the downloaded file and install. The first time, your phone may ask permission to install from an unknown source — just allow it.",
+            s3n: "3",
+            s3t: "Start coding",
+            s3p: "Pick a language, write your code, and Run to see the preview. And if there's an error, the AI Bug Fixer has you covered.",
+            setupTitle: "AI Bug Fixer setup",
+            setupSub: "The AI feature runs on your own free API key — no cost, and the key stays on your phone. Tap a card to open the steps.",
+            acc1t: "1. Choose a provider",
+            tagFree: "Free",
+            acc1p1: "The Fixer offers Google Gemini, Groq, OpenRouter, Mistral AI and Hugging Face — a free account with any one of them is enough.",
+            acc1p2: "Groq is the fastest — if you're new, start with that one.",
+            acc2t: "2. Add your API key",
+            tagOnce: "One time",
+            acc2p1: "Get a free key from the provider's site and paste it into the Fixer screen. You only do this once — not every time.",
+            acc2p2: "Your key is stored securely on your phone; it is never sent to any separate server.",
+            setupNote: "Even without a key, everything else — editor, preview, error check — works fully.",
+            faqTitle: "Frequently asked questions",
+            faqSub: "The questions we hear most often.",
+            q1: "Do I need a computer?",
+            a1: "No. Krox Edit runs entirely on your Android phone — writing code, running it and previewing it all happen on the phone.",
+            q2: "Does it cost anything?",
+            a2: "The app is free to use. The AI Bug Fixer only needs your own free API key — a free Gemini or Groq key works fine.",
+            q3: "Which languages can I code in?",
+            a3: "34 languages in total — HTML, CSS, JavaScript, Python, JSON, SVG, Groovy and many more. Every language has syntax highlighting, and HTML, CSS, JavaScript, Python, JSON and SVG also get error checking and the AI Bug Fixer.",
+            q4: "What if I have trouble installing?",
+            a4p1: "Tap the download button and the file downloads straight from this page to your phone — no Drive, no Gmail sign-in. When it finishes, open the file from your notifications or the Downloads folder.",
+            a4p2: "To install an APK from outside the Play Store, your phone may ask for permission the first time — turn on \"Allow from this source\" in Settings and it will install. Still stuck? Email us: <a href=\"mailto:supportkroxlabs@gmail.com\">supportkroxlabs@gmail.com</a>",
+            q5: "How do I get new updates?",
+            a5: "When a new version arrives, just download the APK from this page again and install it — your files and settings stay as they are.",
+            finalTitle: "Start now",
+            finalSub: "Download it. Setup takes two minutes.",
+            finalNote: "Tap the button and the download starts <b>directly from this page</b> — no Drive or Gmail needed."
+          },
+          pt: {
+            title: "Krox Edit — Editor de código no celular | Baixar APK",
+            metaDesc: "Krox Edit — um editor de código leve e poderoso para celulares Android. 34 linguagens, visualização ao vivo, verificação inteligente de erros e AI Bug Fixer. Versão 2.0 • 5,5 MB • Android 6.0+",
+            ogTitle: "Krox Edit — Programe no celular, a IA corrige os erros",
+            ogDesc: "Um editor de código para Android: 34 linguagens, visualização ao vivo, verificação inteligente de erros e AI Bug Fixer. Versão 2.0 • Só 5,5 MB • Android 6.0+",
+            navLabel: "Seções da página",
+            langLabel: "Escolher idioma",
+            navFeatures: "Recursos",
+            navHow: "Como funciona",
+            navSetup: "Configuração",
+            navFaq: "Perguntas",
+            navDownload: "Baixar",
+            chip: "Novo · Versão 2.0 — com AI Bug Fixer",
+            heroTitle: "Programe no celular,<br />a <span class=\"accent\">IA</span> corrige os erros",
+            heroSub: "Programe no seu celular Android — sem computador. Toque em Run e veja a visualização ao vivo na hora; os erros são detectados imediatamente e o AI Bug Fixer os corrige para você.",
+            ctaDownload: "Baixar o APK",
+            ctaHow: "Como funciona",
+            metaLine: "Versão <b>2.0</b> • <b>5,5 MB</b> • Android <b>6.0+</b>",
+            heroNote: "Toque no botão e o APK começa a baixar para o seu celular <b>diretamente desta página</b> — sem Drive, sem login no Gmail. Ao terminar, abra o arquivo e instale; conceda a permissão se o Android pedir.",
+            featTitle: "Tudo o que você pode fazer",
+            featSub: "Um ambiente de programação completo em um único app pequeno — escrever, executar, detectar erros e corrigi-los, tudo no celular.",
+            f1t: "34 linguagens",
+            f1p: "Destaque de sintaxe e preenchimento automático em 34 linguagens, incluindo HTML, CSS, JavaScript, Python, JSON, SVG e Groovy.",
+            f2t: "AI Bug Fixer",
+            f2p: "Cometeu um erro? Toque no erro e a IA prepara a correção exata. Funciona com sua própria chave de API gratuita — Gemini, Groq, OpenRouter e outros provedores.",
+            f3t: "Visualização ao vivo",
+            f3p: "Execute o código e veja o resultado na hora — sem precisar abrir um navegador.",
+            f4t: "Verificação inteligente de erros",
+            f4p: "Os erros aparecem com o número da linha. Ele separa erros reais de código de problemas de link/rede (como um 404) — você sabe o que é erro de código e o que não é.",
+            f5t: "Notas integradas",
+            f5p: "Guarde ideias, contas rápidas e planos dentro do próprio app, na seção de notas ao lado do seu código.",
+            f6t: "Temas claro e escuro",
+            f6p: "De dia ou de noite — uma interface limpa e confortável nos dois temas.",
+            howTitle: "Comece em 3 passos",
+            howSub: "Do download ao primeiro código em execução — cerca de dois minutos.",
+            s1n: "1",
+            s1t: "Baixe o APK",
+            s1p: "Toque no botão de download desta página — o arquivo começa a baixar direto para o seu celular. São só 5,5 MB, leva um instante.",
+            s2n: "2",
+            s2t: "Instale",
+            s2p: "Abra o arquivo baixado e instale. Na primeira vez, o celular pode pedir permissão para instalar de uma fonte desconhecida — basta permitir.",
+            s3n: "3",
+            s3t: "Comece a programar",
+            s3p: "Escolha uma linguagem, escreva seu código e toque em Run para ver a visualização. E se houver um erro, o AI Bug Fixer resolve.",
+            setupTitle: "Configuração do AI Bug Fixer",
+            setupSub: "O recurso de IA funciona com sua própria chave de API gratuita — sem custo, e a chave fica no seu celular. Toque em um cartão para abrir os passos.",
+            acc1t: "1. Escolha um provedor",
+            tagFree: "Grátis",
+            acc1p1: "O Fixer oferece Google Gemini, Groq, OpenRouter, Mistral AI e Hugging Face — uma conta gratuita em qualquer um deles é suficiente.",
+            acc1p2: "O Groq é o mais rápido — se você é novo, comece por ele.",
+            acc2t: "2. Adicione sua chave de API",
+            tagOnce: "Uma vez",
+            acc2p1: "Pegue uma chave gratuita no site do provedor e cole na tela do Fixer. Você faz isso só uma vez — não a cada uso.",
+            acc2p2: "Sua chave fica guardada com segurança no seu celular; ela nunca é enviada a nenhum servidor separado.",
+            setupNote: "Mesmo sem a chave, todo o resto — editor, visualização, verificação de erros — funciona normalmente.",
+            faqTitle: "Perguntas frequentes",
+            faqSub: "As perguntas que mais recebemos.",
+            q1: "Preciso de um computador?",
+            a1: "Não. O Krox Edit funciona inteiramente no seu celular Android — escrever, executar e visualizar o código, tudo no celular.",
+            q2: "Custa alguma coisa?",
+            a2: "O app é gratuito. O AI Bug Fixer só precisa da sua própria chave de API gratuita — uma chave gratuita do Gemini ou do Groq funciona perfeitamente.",
+            q3: "Em quais linguagens posso programar?",
+            a3: "34 linguagens no total — HTML, CSS, JavaScript, Python, JSON, SVG, Groovy e muitas outras. Todas têm destaque de sintaxe, e HTML, CSS, JavaScript, Python, JSON e SVG também têm verificação de erros e o AI Bug Fixer.",
+            q4: "E se eu tiver problemas para instalar?",
+            a4p1: "Toque no botão de download e o arquivo baixa direto desta página para o seu celular — sem Drive, sem login no Gmail. Ao terminar, abra o arquivo pelas notificações ou pela pasta Downloads.",
+            a4p2: "Para instalar um APK de fora da Play Store, o celular pode pedir permissão na primeira vez — ative «Permitir desta fonte» nas Configurações e a instalação acontece. Ainda com problemas? Escreva para: <a href=\"mailto:supportkroxlabs@gmail.com\">supportkroxlabs@gmail.com</a>",
+            q5: "Como recebo novas atualizações?",
+            a5: "Quando sair uma versão nova, basta baixar o APK desta página de novo e instalar — seus arquivos e configurações permanecem como estão.",
+            finalTitle: "Comece agora",
+            finalSub: "Baixe agora. A configuração leva dois minutos.",
+            finalNote: "Toque no botão e o download começa <b>diretamente desta página</b> — sem Drive nem Gmail."
+          },
+          es: {
+            title: "Krox Edit — Editor de código en tu teléfono | Descargar APK",
+            metaDesc: "Krox Edit — un editor de código ligero y potente para teléfonos Android. 34 lenguajes, vista previa en vivo, revisión inteligente de errores y AI Bug Fixer. Versión 2.0 • 5,5 MB • Android 6.0+",
+            ogTitle: "Krox Edit — Programa en tu teléfono, la IA corrige los errores",
+            ogDesc: "Un editor de código para Android: 34 lenguajes, vista previa en vivo, revisión inteligente de errores y AI Bug Fixer. Versión 2.0 • Solo 5,5 MB • Android 6.0+",
+            navLabel: "Secciones de la página",
+            langLabel: "Elegir idioma",
+            navFeatures: "Funciones",
+            navHow: "Cómo funciona",
+            navSetup: "Configuración",
+            navFaq: "Preguntas",
+            navDownload: "Descargar",
+            chip: "Nuevo · Versión 2.0 — con AI Bug Fixer",
+            heroTitle: "Programa en tu teléfono,<br />la <span class=\"accent\">IA</span> corrige los errores",
+            heroSub: "Programa en tu teléfono Android, sin computadora. Pulsa Run y mira la vista previa en vivo al instante; los errores se detectan de inmediato y el AI Bug Fixer los corrige por ti.",
+            ctaDownload: "Descargar el APK",
+            ctaHow: "Cómo funciona",
+            metaLine: "Versión <b>2.0</b> • <b>5,5 MB</b> • Android <b>6.0+</b>",
+            heroNote: "Pulsa el botón y el APK empezará a descargarse en tu teléfono <b>directamente desde esta página</b>: sin Drive y sin iniciar sesión en Gmail. Cuando termine, abre el archivo e instálalo; concede el permiso si Android lo pide.",
+            featTitle: "Todo lo que puedes hacer",
+            featSub: "Un entorno de programación completo en una sola app pequeña: escribir, ejecutar, detectar errores y corregirlos, todo en tu teléfono.",
+            f1t: "34 lenguajes",
+            f1p: "Resaltado de sintaxis y autocompletado en 34 lenguajes, incluidos HTML, CSS, JavaScript, Python, JSON, SVG y Groovy.",
+            f2t: "AI Bug Fixer",
+            f2p: "¿Cometiste un error? Toca el error y la IA prepara la corrección exacta. Funciona con tu propia clave de API gratuita: Gemini, Groq, OpenRouter y más proveedores.",
+            f3t: "Vista previa en vivo",
+            f3p: "Ejecuta tu código y mira el resultado al instante, sin tener que cambiar a un navegador.",
+            f4t: "Revisión inteligente de errores",
+            f4p: "Los errores se muestran con el número de línea. Distingue los errores reales de código de los problemas de enlaces/red (como un 404): sabrás qué es un error de código y qué no.",
+            f5t: "Notas integradas",
+            f5p: "Guarda ideas, cálculos rápidos y planes dentro de la propia app, en la sección de notas junto a tu código.",
+            f6t: "Temas claro y oscuro",
+            f6p: "De día o de noche: una interfaz limpia y cómoda en ambos temas.",
+            howTitle: "Empieza en 3 pasos",
+            howSub: "De la descarga a ejecutar tu primer código: unos dos minutos.",
+            s1n: "1",
+            s1t: "Descarga el APK",
+            s1p: "Pulsa el botón de descarga de esta página: el archivo empezará a descargarse directamente en tu teléfono. Son solo 5,5 MB, tarda un instante.",
+            s2n: "2",
+            s2t: "Instálalo",
+            s2p: "Abre el archivo descargado e instálalo. La primera vez, tu teléfono puede pedir permiso para instalar desde un origen desconocido: solo tienes que permitirlo.",
+            s3n: "3",
+            s3t: "Empieza a programar",
+            s3p: "Elige un lenguaje, escribe tu código y pulsa Run para ver la vista previa. Y si hay un error, el AI Bug Fixer te ayuda.",
+            setupTitle: "Configuración del AI Bug Fixer",
+            setupSub: "La función de IA funciona con tu propia clave de API gratuita: sin costo, y la clave se queda en tu teléfono. Toca una tarjeta para abrir los pasos.",
+            acc1t: "1. Elige un proveedor",
+            tagFree: "Gratis",
+            acc1p1: "El Fixer ofrece Google Gemini, Groq, OpenRouter, Mistral AI y Hugging Face: una cuenta gratuita en cualquiera de ellos es suficiente.",
+            acc1p2: "Groq es el más rápido: si eres nuevo, empieza por ese.",
+            acc2t: "2. Añade tu clave de API",
+            tagOnce: "Una vez",
+            acc2p1: "Consigue una clave gratuita en el sitio del proveedor y pégala en la pantalla del Fixer. Solo lo haces una vez, no cada vez.",
+            acc2p2: "Tu clave se guarda de forma segura en tu teléfono; nunca se envía a ningún servidor aparte.",
+            setupNote: "Incluso sin clave, todo lo demás —editor, vista previa y revisión de errores— funciona por completo.",
+            faqTitle: "Preguntas frecuentes",
+            faqSub: "Las preguntas que más nos hacen.",
+            q1: "¿Necesito una computadora?",
+            a1: "No. Krox Edit funciona por completo en tu teléfono Android: escribir código, ejecutarlo y ver la vista previa, todo desde el teléfono.",
+            q2: "¿Cuesta algo?",
+            a2: "La app es gratuita. El AI Bug Fixer solo necesita tu propia clave de API gratuita: una clave gratuita de Gemini o Groq funciona perfectamente.",
+            q3: "¿En qué lenguajes puedo programar?",
+            a3: "34 lenguajes en total: HTML, CSS, JavaScript, Python, JSON, SVG, Groovy y muchos más. Todos tienen resaltado de sintaxis, y HTML, CSS, JavaScript, Python, JSON y SVG también tienen revisión de errores y el AI Bug Fixer.",
+            q4: "¿Qué hago si tengo problemas al instalar?",
+            a4p1: "Pulsa el botón de descarga y el archivo se descargará directamente desde esta página a tu teléfono: sin Drive y sin iniciar sesión en Gmail. Cuando termine, abre el archivo desde las notificaciones o la carpeta Descargas.",
+            a4p2: "Para instalar un APK fuera de Play Store, tu teléfono puede pedir permiso la primera vez: activa «Permitir desde esta fuente» en Ajustes y se instalará. ¿Sigues con problemas? Escríbenos: <a href=\"mailto:supportkroxlabs@gmail.com\">supportkroxlabs@gmail.com</a>",
+            q5: "¿Cómo recibo las nuevas actualizaciones?",
+            a5: "Cuando salga una versión nueva, solo descarga el APK de esta página otra vez e instálalo: tus archivos y ajustes se quedan como están.",
+            finalTitle: "Empieza ahora",
+            finalSub: "Descárgalo. La configuración lleva dos minutos.",
+            finalNote: "Pulsa el botón y la descarga empieza <b>directamente desde esta página</b>: sin Drive ni Gmail."
+          }
+        };
+        var switchEl = document.getElementById("langSwitch");
+        var btn = document.getElementById("langBtn");
+        var curFull = document.getElementById("langCurFull");
+        var curCode = document.getElementById("langCurCode");
+        var menu = document.getElementById("langMenu");
+        var ORDER = ["bn", "en", "pt", "es"];
+        var CHECK = '<svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38c6f4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+        var current = "bn";
+        if (!switchEl || !btn || !menu) return;
+        function buildMenu() {
+          menu.innerHTML = "";
+          ORDER.forEach(function (code) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "lang-opt" + (code === current ? " active" : "");
+            b.setAttribute("role", "option");
+            b.setAttribute("aria-selected", code === current ? "true" : "false");
+            b.setAttribute("data-lang", code);
+            b.innerHTML = LANGS[code].name + CHECK;
+            menu.appendChild(b);
+          });
+        }
+        function setLang(code) {
+          if (!T[code]) code = "bn";
+          current = code;
+          var d = T[code];
+          document.documentElement.setAttribute("lang", code);
+          document.title = d.title;
+          var md = document.querySelector('meta[name="description"]');
+          if (md) md.setAttribute("content", d.metaDesc);
+          var ogT = document.querySelector('meta[property="og:title"]');
+          if (ogT) ogT.setAttribute("content", d.ogTitle);
+          var ogD = document.querySelector('meta[property="og:description"]');
+          if (ogD) ogD.setAttribute("content", d.ogDesc);
+          var twT = document.querySelector('meta[name="twitter:title"]');
+          if (twT) twT.setAttribute("content", d.ogTitle);
+          var twD = document.querySelector('meta[name="twitter:description"]');
+          if (twD) twD.setAttribute("content", d.ogDesc);
+          var els = document.querySelectorAll("[data-i18n]");
+          Array.prototype.forEach.call(els, function (el) {
+            var k = el.getAttribute("data-i18n");
+            if (d[k] != null) el.innerHTML = d[k];
+          });
+          var nav = document.getElementById("mainNav");
+          if (nav) nav.setAttribute("aria-label", d.navLabel);
+          btn.setAttribute("aria-label", d.langLabel);
+          curFull.textContent = LANGS[code].name;
+          curCode.textContent = LANGS[code].code;
+        }
+        function closeMenu() {
+          switchEl.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          menu.innerHTML = "";
+        }
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (switchEl.classList.contains("open")) {
+            closeMenu();
+          } else {
+            buildMenu();
+            switchEl.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+        menu.addEventListener("click", function (e) {
+          var t = e.target;
+          while (t && t !== menu && !t.getAttribute("data-lang")) t = t.parentNode;
+          if (!t || t === menu) return;
+          setLang(t.getAttribute("data-lang"));
+          closeMenu();
+          btn.focus();
+        });
+        document.addEventListener("click", function (e) {
+          if (!switchEl.contains(e.target)) closeMenu();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") closeMenu();
+        });
+        setLang("bn");
+      })();
+    </script>
+
   </body>
 </html>
