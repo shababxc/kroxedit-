@@ -20,7 +20,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
-    <script>document.documentElement.classList.add("js");</script>
+    <script>
+      document.documentElement.classList.add("js");
+      // Failsafe: reveal script/observer কোনো কারণে চালু না হলে ৩.৫ সেকেন্ড পর
+      // সব কন্টেন্ট এমনিতেই দৃশ্যমান হয়ে যাবে — কিছুই লুকিয়ে বা ফাঁকা থাকবে না।
+      // Observer ঠিকঠাক চালু হলেই reveal script এই টাইমারটা বাতিল করে দেয়।
+      window.__revealFailsafe = setTimeout(function () {
+        document.documentElement.classList.add("reveal-all");
+      }, 3500);
+    </script>
     <style>
       :root {
         --bg: #071426;
@@ -35,6 +43,7 @@
         --btn-ink: #03263e;
         --green: #3ddc84;
         --gold: #ffc93c;
+        --red: #ff7a72;
         --radius: 16px;
       }
       * { box-sizing: border-box; }
@@ -48,7 +57,7 @@
         -webkit-font-smoothing: antialiased;
       }
       a { color: var(--cyan-soft); }
-      .wrap { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
 
       /* ---------- Top bar ---------- */
       .topbar {
@@ -59,7 +68,7 @@
         border-bottom: 1px solid rgba(148, 197, 255, 0.12);
       }
       .topbar-in {
-        max-width: 800px; margin: 0 auto; padding: 10px 20px;
+        max-width: 880px; margin: 0 auto; padding: 10px 20px;
         display: flex; align-items: center; gap: 14px;
       }
       .brand {
@@ -122,7 +131,6 @@
       .lang-opt.active { color: var(--ink); }
       .lang-opt.active .check { opacity: 1; }
 
-
       /* ---------- Buttons ---------- */
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 9px;
@@ -165,9 +173,12 @@
       .hero {
         background:
           radial-gradient(640px 340px at 50% -60px, rgba(56, 198, 244, 0.16), transparent 70%),
+          linear-gradient(rgba(148, 197, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 197, 255, 0.05) 1px, transparent 1px),
           linear-gradient(180deg, #0b2142 0%, #081a33 55%, var(--bg) 100%);
+        background-size: auto, 34px 34px, 34px 34px, auto;
         text-align: center;
-        padding: 58px 0 30px;
+        padding: 58px 0 26px;
       }
       .hero-logo {
         display: inline-flex; margin: 0 auto 26px;
@@ -184,6 +195,20 @@
       .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
       .meta-line { margin: 18px 0 0; color: var(--muted); font-size: 0.98rem; }
       .meta-line b { color: var(--ink); font-weight: 600; }
+      /* সর্বমোট ডাউনলোড কাউন্টার — GitHub থেকে সংখ্যা এলেই শুধু দেখায় */
+      .dl-count {
+        display: inline-flex; align-items: center; gap: 8px;
+        margin: 16px auto 0; padding: 6px 15px;
+        border: 1px solid var(--panel-border); border-radius: 999px;
+        background: rgba(148, 197, 255, 0.06);
+        color: var(--muted); font-size: 0.92rem; font-weight: 500;
+      }
+      .dl-count[hidden] { display: none; }
+      .dl-count svg { flex: none; color: var(--cyan); }
+      .dl-count b {
+        color: var(--cyan-soft); font-weight: 600;
+        font-family: "JetBrains Mono", monospace; font-size: 0.95rem;
+      }
       .dl-note {
         margin: 14px auto 0; max-width: 520px; color: var(--faint); font-size: 0.9rem;
         background: rgba(255, 201, 60, 0.06); border: 1px solid rgba(255, 201, 60, 0.22);
@@ -197,26 +222,87 @@
         background: rgba(255, 201, 60, 0.08);
       }
 
-      /* ---------- Code window mock ---------- */
+      /* ---------- Editor window (Hero-র প্রাণ: লাইভ টাইপিং এডিটর) ---------- */
       .codewin {
-        max-width: 600px; margin: 40px auto 14px; text-align: left;
+        max-width: 680px; margin: 42px auto 14px; text-align: left;
         background: #0a1a30; border: 1px solid var(--panel-border);
         border-radius: 14px; overflow: hidden;
-        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(56, 198, 244, 0.07), 0 18px 44px rgba(56, 198, 244, 0.13);
       }
       .codewin-bar {
         display: flex; align-items: center; gap: 7px;
         padding: 11px 14px; border-bottom: 1px solid rgba(148, 197, 255, 0.12);
         background: rgba(148, 197, 255, 0.04);
       }
-      .dot { width: 11px; height: 11px; border-radius: 50%; }
+      .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
       .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
       .codewin-title { margin-left: 8px; color: var(--faint); font-family: "JetBrains Mono", monospace; font-size: 0.8rem; }
-      .codewin pre {
-        margin: 0; padding: 16px 18px; overflow-x: auto;
-        font-family: "JetBrains Mono", monospace; font-size: 0.83rem; line-height: 1.75; color: #c9dcf2;
+      .run-pill {
+        margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+        font-family: "JetBrains Mono", monospace; font-size: 0.74rem; font-weight: 600;
+        color: #06281a; background: var(--green);
+        padding: 4px 12px 4px 10px; border-radius: 999px;
       }
+      .filetabs {
+        display: flex; gap: 3px; padding: 7px 8px 0;
+        background: rgba(3, 10, 22, 0.55);
+        border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+        overflow-x: auto; scrollbar-width: none;
+      }
+      .filetabs::-webkit-scrollbar { display: none; }
+      .file-tab {
+        display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+        font-family: "JetBrains Mono", monospace; font-size: 0.78rem;
+        color: var(--faint); background: transparent;
+        border: 1px solid transparent; border-bottom: 0;
+        border-radius: 8px 8px 0 0; padding: 7px 13px 8px;
+        cursor: pointer; font-weight: 400;
+      }
+      .file-tab:hover { color: var(--muted); }
+      .file-tab.active {
+        color: var(--ink); background: #0a1a30;
+        border-color: rgba(148, 197, 255, 0.14);
+        box-shadow: inset 0 2px 0 var(--cyan);
+      }
+      .fdot { width: 8px; height: 8px; border-radius: 2.5px; flex: none; }
+      .f-html { background: #f0764a; } .f-js { background: #ffc93c; }
+      .f-py { background: #38c6f4; } .f-svg { background: #3ddc84; }
+      .f-json { background: #a5e075; }
+      .editor-body { display: flex; background: #0a1a30; }
+      .activity-bar {
+        width: 38px; flex: none; padding: 12px 0;
+        border-right: 1px solid rgba(148, 197, 255, 0.09);
+        display: flex; flex-direction: column; align-items: center; gap: 17px;
+        color: #54708f;
+      }
+      .activity-bar svg { display: block; }
+      .activity-bar .ab-active { color: var(--cyan); position: relative; }
+      .activity-bar .ab-active::before {
+        content: ""; position: absolute; left: -10.5px; top: 1px; bottom: 1px;
+        width: 2.5px; border-radius: 2px; background: var(--cyan);
+      }
+      .gutter {
+        flex: none; width: 36px; padding: 16px 0;
+        font-family: "JetBrains Mono", monospace; font-size: 0.8rem; line-height: 1.8;
+        color: #41597a; text-align: right; user-select: none;
+      }
+      .gutter span { display: block; padding-right: 10px; }
+      .gutter span.cur { color: var(--cyan-soft); font-weight: 600; }
+      .codewin pre {
+        flex: 1; min-width: 0; min-height: 178px;
+        margin: 0; padding: 16px 16px 16px 6px; overflow-x: auto;
+        font-family: "JetBrains Mono", monospace; font-size: 0.84rem; line-height: 1.8; color: #c9dcf2;
+      }
+      .caret {
+        display: inline-block; width: 8px; height: 1.04em;
+        background: var(--cyan); vertical-align: -0.16em; margin-left: 1px;
+        box-shadow: 0 0 9px rgba(56, 198, 244, 0.85);
+        animation: caret-blink 1.05s step-end infinite;
+      }
+      @keyframes caret-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
       .tk-tag { color: #7fdcff; } .tk-attr { color: #ffc93c; } .tk-str { color: #a5e075; } .tk-dim { color: #63798f; }
+      .tk-kw { color: #82aaff; } .tk-fn { color: #ffc93c; } .tk-num { color: #f78c6c; }
+      .tk-com { color: #63798f; font-style: italic; } .tk-text { color: #e8f3ff; }
       .console {
         display: flex; align-items: center; gap: 9px;
         padding: 11px 18px; border-top: 1px solid rgba(148, 197, 255, 0.12);
@@ -225,11 +311,27 @@
       }
       .console .ok { color: var(--green); font-weight: 600; }
       .console .lbl { color: var(--faint); }
+      .console .checking { color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+      .pulse-dot {
+        width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none;
+        animation: pulse-dot 0.9s ease-in-out infinite;
+      }
+      @keyframes pulse-dot { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+      .statusbar {
+        display: flex; align-items: center; gap: 16px;
+        padding: 6px 14px;
+        background: #0c4a6e;
+        color: #d9f1ff; font-family: "JetBrains Mono", monospace; font-size: 0.72rem;
+      }
+      .statusbar .st-ready { display: inline-flex; align-items: center; gap: 7px; }
+      .st-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+      .statusbar .st-right { margin-left: auto; display: inline-flex; gap: 16px; }
 
-      /* ---------- Sections ---------- */
+      /* ---------- Sections (সাধারণ) ---------- */
       section { padding: 64px 0; }
       .band-dark { background: var(--bg-deep); border-top: 1px solid rgba(148, 197, 255, 0.08); border-bottom: 1px solid rgba(148, 197, 255, 0.08); }
       h2 { font-size: clamp(1.55rem, 4.5vw, 2rem); margin: 0 0 8px; font-weight: 700; }
+      h2 .bar { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--cyan); margin-bottom: 14px; }
       .sec-sub { color: var(--muted); margin: 0 0 30px; max-width: 560px; }
 
       .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -252,6 +354,122 @@
         display: flex; align-items: center; justify-content: center;
         font-weight: 700; font-size: 1.05rem;
       }
+
+      /* ---------- গল্পের ধাঁচ: যাত্রার ধাপগুলো ---------- */
+      .jsteps { position: relative; }
+      .jstep {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 30px;
+        align-items: center; padding: 30px 0;
+      }
+      .jstep + .jstep { border-top: 1px dashed rgba(148, 197, 255, 0.14); }
+      .jstep.flip .jtext { order: 2; }
+      .jstep.flip .jdemo { order: 1; }
+      .jlabel {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: "JetBrains Mono", monospace; font-size: 0.78rem; font-weight: 600;
+        color: var(--cyan-soft);
+        border: 1px solid rgba(56, 198, 244, 0.4); background: rgba(56, 198, 244, 0.08);
+        padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+      }
+      .jtext h3 { margin: 0 0 8px; font-size: 1.45rem; font-weight: 700; line-height: 1.35; }
+      .jtext p { margin: 0; color: var(--muted); font-size: 1.02rem; max-width: 400px; }
+      .jarrow {
+        display: flex; justify-content: center; padding: 2px 0;
+        color: var(--faint);
+      }
+
+      /* ধাপের ছোট demo window */
+      .demo {
+        background: #0a1a30; border: 1px solid var(--panel-border);
+        border-radius: 14px; overflow: hidden; text-align: left;
+        box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42);
+      }
+      .demo-bar {
+        display: flex; align-items: center; gap: 7px;
+        padding: 9px 13px; border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+        background: rgba(148, 197, 255, 0.04);
+      }
+      .demo-bar .dot { width: 9px; height: 9px; }
+      .demo-title { margin-left: 6px; color: var(--faint); font-family: "JetBrains Mono", monospace; font-size: 0.74rem; }
+      .demo pre {
+        margin: 0; padding: 14px 16px; overflow-x: auto;
+        font-family: "JetBrains Mono", monospace; font-size: 0.8rem; line-height: 1.75; color: #c9dcf2;
+      }
+      /* Diagnostics demo */
+      .diag-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+      .diag-row {
+        display: flex; align-items: flex-start; gap: 9px;
+        font-family: "JetBrains Mono", monospace; font-size: 0.76rem; line-height: 1.5;
+        padding: 9px 11px; border-radius: 9px;
+        background: rgba(255, 122, 114, 0.07); border: 1px solid rgba(255, 122, 114, 0.28);
+        color: #ffd9d6;
+      }
+      .diag-row .dtag { color: var(--red); font-weight: 600; flex: none; }
+      .diag-row.warn {
+        background: rgba(255, 201, 60, 0.06); border-color: rgba(255, 201, 60, 0.3);
+        color: #ffe9b0;
+      }
+      .diag-row.warn .dtag { color: var(--gold); }
+      .diag-foot {
+        padding: 9px 14px 12px; color: var(--faint);
+        font-family: "JetBrains Mono", monospace; font-size: 0.72rem;
+        border-top: 1px solid rgba(148, 197, 255, 0.09);
+      }
+      /* AI Fixer demo */
+      .fixer-body { padding: 14px 16px 16px; }
+      .provider-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 13px; }
+      .provider-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-family: "JetBrains Mono", monospace; font-size: 0.72rem; font-weight: 600;
+        color: var(--cyan-soft); border: 1px solid rgba(56, 198, 244, 0.4);
+        background: rgba(56, 198, 244, 0.09); padding: 4px 10px; border-radius: 999px;
+      }
+      .provider-model { color: var(--faint); font-family: "JetBrains Mono", monospace; font-size: 0.72rem; }
+      .fix-label {
+        font-family: "JetBrains Mono", monospace; font-size: 0.7rem; font-weight: 600;
+        color: var(--faint); margin: 0 0 5px;
+      }
+      .fix-box {
+        font-family: "JetBrains Mono", monospace; font-size: 0.78rem; line-height: 1.6;
+        padding: 9px 12px; border-radius: 9px; margin-bottom: 12px; overflow-x: auto; white-space: nowrap;
+        color: #e8f3ff;
+      }
+      .fix-box.bad { background: rgba(255, 122, 114, 0.08); border: 1px solid rgba(255, 122, 114, 0.4); }
+      .fix-box.bad .missing { color: var(--red); font-weight: 600; }
+      .fix-box.good { background: rgba(61, 220, 132, 0.08); border: 1px solid rgba(61, 220, 132, 0.45); }
+      .fix-btns { display: flex; gap: 9px; flex-wrap: wrap; }
+      .fix-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-family: "JetBrains Mono", monospace; font-size: 0.76rem; font-weight: 600;
+        padding: 8px 14px; border-radius: 9px; min-height: 36px;
+      }
+      .fix-btn.main { background: linear-gradient(180deg, #5ccbfb, #2ea9ec); color: var(--btn-ink); }
+      .fix-btn.alt { background: rgba(148, 197, 255, 0.07); color: var(--ink); border: 1px solid var(--panel-border); }
+      /* Run & Check demo */
+      .preview-body { padding: 18px 18px 14px; background: #0d2038; }
+      .preview-body .pv-h { font-size: 1.15rem; font-weight: 700; color: #eaf4ff; margin: 0 0 4px; font-family: "Roboto", sans-serif; }
+      .preview-body .pv-p { color: var(--muted); font-size: 0.86rem; margin: 0 0 12px; font-family: "Roboto", sans-serif; }
+      .preview-body .pv-btn {
+        display: inline-block; font-family: "Roboto", sans-serif; font-size: 0.8rem; font-weight: 600;
+        background: var(--cyan); color: #03263e; padding: 6px 16px; border-radius: 8px;
+      }
+      .demo .console { font-size: 0.78rem; padding: 10px 14px; }
+
+      /* Demo-র ভেতরের সারিগুলো ধাপে ধাপে ভেসে ওঠে */
+      html.js .diag-row,
+      html.js .fixer-body > * {
+        opacity: 0; transform: translateY(20px);
+        transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      html.js .jdemo.inview .diag-row,
+      html.js .jdemo.inview .fixer-body > * { opacity: 1; transform: translateY(0); }
+      html.js .jdemo.inview .diag-row:nth-child(2) { transition-delay: 0.25s; }
+      html.js .jdemo.inview .diag-row:nth-child(3) { transition-delay: 0.5s; }
+      html.js .jdemo.inview .fixer-body > *:nth-child(2) { transition-delay: 0.2s; }
+      html.js .jdemo.inview .fixer-body > *:nth-child(3) { transition-delay: 0.35s; }
+      html.js .jdemo.inview .fixer-body > *:nth-child(4) { transition-delay: 0.5s; }
+      html.js .jdemo.inview .fixer-body > *:nth-child(5) { transition-delay: 0.65s; }
+      html.js .jdemo.inview .fixer-body > *:nth-child(6) { transition-delay: 0.8s; }
 
       /* ---------- Accordions ---------- */
       details.acc {
@@ -289,7 +507,7 @@
         background: linear-gradient(180deg, var(--bg) 0%, #0b2142 100%);
         border-top: 1px solid rgba(148, 197, 255, 0.1);
       }
-      .final h2 { margin-bottom: 6px; }
+      .final h2 .bar { margin-left: auto; margin-right: auto; }
       .final .sec-sub { margin-left: auto; margin-right: auto; text-align: center; }
       footer {
         background: var(--bg-deep); border-top: 1px solid rgba(148, 197, 255, 0.1);
@@ -304,29 +522,52 @@
       /* ---------- Scroll reveal: কার্ডগুলো নিচ থেকে ভেসে ওঠে ---------- */
       html.js .card,
       html.js details.acc,
-      html.js .codewin {
+      html.js .jstep,
+      html.js section h2,
+      html.js .sec-sub {
         opacity: 0;
-        transform: translateY(26px);
-        transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+        transform: translateY(52px) scale(0.98);
+        transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
         will-change: opacity, transform;
       }
       html.js .card.inview,
       html.js details.acc.inview,
-      html.js .codewin.inview {
+      html.js .jstep.inview,
+      html.js section h2.inview,
+      html.js .sec-sub.inview {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
+      }
+
+      /* Failsafe: observer চালু না হলে head-এর টাইমার এই ক্লাস বসায় — সব দেখা যাবে */
+      html.reveal-all .card,
+      html.reveal-all details.acc,
+      html.reveal-all .jstep,
+      html.reveal-all section h2,
+      html.reveal-all .sec-sub,
+      html.reveal-all .diag-row,
+      html.reveal-all .fixer-body > * {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
       }
 
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         html.js .card,
         html.js details.acc,
-        html.js .codewin {
+        html.js .jstep,
+        html.js section h2,
+        html.js .sec-sub,
+        html.js .diag-row,
+        html.js .fixer-body > * {
           opacity: 1;
           transform: none;
           transition: none;
         }
         .btn-primary::after { animation: none; }
+        .caret { animation: none; }
+        .pulse-dot { animation: none; }
         .lang-menu, .lang-btn .chev { transition: none; }
       }
 
@@ -339,10 +580,27 @@
         .lang-btn { padding: 6px 9px; gap: 5px; }
         section { padding: 48px 0; }
         .hero { padding-top: 42px; }
+        .activity-bar { display: none; }
+        .codewin pre { font-size: 0.76rem; min-height: 164px; padding: 14px 12px 14px 4px; }
+        .gutter { width: 29px; font-size: 0.74rem; padding: 14px 0; }
+        .gutter span { padding-right: 7px; }
+        .filetabs { flex-wrap: wrap; overflow-x: visible; row-gap: 0; }
+        .file-tab { padding: 7px 9px 8px; font-size: 0.72rem; }
+        .statusbar { gap: 10px; font-size: 0.68rem; }
+        .statusbar .st-right { gap: 10px; }
+        .console { font-size: 0.78rem; padding: 11px 14px; }
         .btn { width: 100%; }
         .hero-cta { flex-direction: column; }
         .hero-cta .btn { width: 100%; }
         .topbar .btn { width: auto; }
+        .jstep { grid-template-columns: 1fr; gap: 18px; padding: 26px 0; }
+        .jstep.flip .jtext { order: 1; }
+        .jstep.flip .jdemo { order: 2; }
+        .jtext p { max-width: none; }
+        .jtext h3 { font-size: 1.3rem; }
+        .demo pre { font-size: 0.74rem; padding: 12px 13px; }
+        .diag-row { font-size: 0.7rem; }
+        .fix-box { font-size: 0.72rem; }
       }
     </style>
   </head>
@@ -367,8 +625,8 @@
           <div class="lang-menu" id="langMenu" role="listbox" aria-label="Language"></div>
         </div>
         <nav class="navlinks" id="mainNav" aria-label="পেজের অংশসমূহ">
+          <a href="#journey" data-i18n="navJourney">গল্প</a>
           <a href="#features" data-i18n="navFeatures">ফিচার</a>
-          <a href="#how" data-i18n="navHow">কীভাবে</a>
           <a href="#setup" data-i18n="navSetup">সেটআপ</a>
           <a href="#faq" data-i18n="navFaq">জিজ্ঞাসা</a>
           <a class="btn btn-primary btn-small" href="KroxEdit_v2.0.apk" download data-i18n="navDownload">ডাউনলোড</a>
@@ -392,34 +650,152 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 21h16"/></svg>
             <span data-i18n="ctaDownload">APK ডাউনলোড করুন</span>
           </a>
-          <a class="btn btn-ghost" href="#how" data-i18n="ctaHow">কীভাবে কাজ করে</a>
+          <a class="btn btn-ghost" href="#journey" data-i18n="ctaHow">কীভাবে কাজ করে</a>
+        </div>
+        <div>
+          <p class="dl-count" id="dlCount" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 21h16"/></svg>
+            <span data-i18n="dlCountLabel">সর্বমোট ডাউনলোড</span>
+            <b id="dlCountNum"></b>
+          </p>
         </div>
         <p class="meta-line" data-i18n="metaLine">ভার্সন <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b></p>
         <p class="dl-note" data-i18n="heroNote">বোতামে চাপ দিলেই APK ফাইলটা <b>সরাসরি এই পেজ থেকেই</b> আপনার ফোনে ডাউনলোড হতে শুরু করবে — Drive খুলবে না, Gmail-এ লগইনও লাগবে না। ডাউনলোড শেষ হলে ফাইলটা খুলে ইনস্টল করুন; Android অনুমতি চাইলে দিয়ে দিন।</p>
 
-        <div class="codewin" aria-hidden="true">
+        <div class="codewin" id="editorWin">
           <div class="codewin-bar">
             <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-            <span class="codewin-title">index.html — Krox Edit</span>
+            <span class="codewin-title">Krox Edit</span>
+            <span class="run-pill" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.8 5z" fill="currentColor"/></svg>Run</span>
           </div>
-          <pre><code><span class="tk-dim">&lt;!DOCTYPE html&gt;</span>
-<span class="tk-tag">&lt;html&gt;</span>
-  <span class="tk-tag">&lt;head&gt;</span>
-    <span class="tk-tag">&lt;title&gt;</span>My First Page<span class="tk-tag">&lt;/title&gt;</span>
-  <span class="tk-tag">&lt;/head&gt;</span>
-  <span class="tk-tag">&lt;body&gt;</span>
-    <span class="tk-tag">&lt;h1&gt;</span>Hello, Krox Edit!<span class="tk-tag">&lt;/h1&gt;</span>
-  <span class="tk-tag">&lt;/body&gt;</span>
-<span class="tk-tag">&lt;/html&gt;</span></code></pre>
-          <div class="console"><span class="lbl">Console</span><span class="ok">✓ No further errors found</span></div>
+          <div class="filetabs" role="tablist" aria-label="Demo code files">
+            <button type="button" class="file-tab active" data-snippet="0" role="tab" aria-selected="true"><span class="fdot f-html"></span>index.html</button>
+            <button type="button" class="file-tab" data-snippet="1" role="tab" aria-selected="false"><span class="fdot f-js"></span>script.js</button>
+            <button type="button" class="file-tab" data-snippet="2" role="tab" aria-selected="false"><span class="fdot f-py"></span>main.py</button>
+            <button type="button" class="file-tab" data-snippet="3" role="tab" aria-selected="false"><span class="fdot f-svg"></span>icon.svg</button>
+          </div>
+          <div class="editor-body">
+            <div class="activity-bar" aria-hidden="true">
+              <svg class="ab-active" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg>
+            </div>
+            <div class="gutter" id="gutter" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span class="cur">6</span></div>
+            <pre aria-hidden="true"><code id="typedCode"><span class="tk-dim">&lt;!DOCTYPE html&gt;</span>
+<span class="tk-tag">&lt;html&gt;</span><span class="tk-tag">&lt;body&gt;</span>
+  <span class="tk-tag">&lt;h1&gt;</span><span class="tk-text">Hello, Krox Edit!</span><span class="tk-tag">&lt;/h1&gt;</span>
+  <span class="tk-tag">&lt;p&gt;</span><span class="tk-text">Code on your phone</span><span class="tk-tag">&lt;/p&gt;</span>
+  <span class="tk-tag">&lt;button&gt;</span><span class="tk-text">Run</span><span class="tk-tag">&lt;/button&gt;</span>
+<span class="tk-tag">&lt;/body&gt;</span><span class="tk-tag">&lt;/html&gt;</span></code><span class="caret" aria-hidden="true"></span></pre>
+          </div>
+          <div class="console"><span class="lbl">Console</span><span id="consoleMsg" class="ok">✓ No further errors found</span></div>
+          <div class="statusbar" aria-hidden="true">
+            <span class="st-ready"><span class="st-dot"></span>Ready</span>
+            <span class="st-right"><span id="statusPos">Ln 6, Col 16</span><span id="statusLang">HTML</span><span>UTF-8</span></span>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Features -->
-    <section id="features">
+    <!-- Journey: গল্পের ধাঁচ — কোড লেখা → এরর ধরা → AI Fix → Run & Check -->
+    <section id="journey">
       <div class="wrap">
-        <h2 data-i18n="featTitle">যা যা করতে পারবেন</h2>
+        <h2><span class="bar" aria-hidden="true"></span><span data-i18n="jTitle">একটা কোডের যাত্রা</span></h2>
+        <p class="sec-sub" data-i18n="jSub">স্ক্রল করুন আর দেখুন — Krox Edit-এ কোড লেখা থেকে Run করা পর্যন্ত পুরো পথটা কেমন হয়।</p>
+        <div class="jsteps">
+
+          <div class="jstep">
+            <div class="jtext">
+              <span class="jlabel" data-i18n="jL1">ধাপ ১</span>
+              <h3 data-i18n="j1t">এডিটরে কোড লিখুন</h3>
+              <p data-i18n="j1p">ভাষা বেছে নিন — সিনট্যাক্স হাইলাইটিং আর অটোকমপ্লিট লেখার সাথে সাথে সাহায্য করবে। লাইন নম্বরসহ পরিষ্কার এডিটর, ঠিক কম্পিউটারের মতোই।</p>
+            </div>
+            <div class="jdemo">
+              <div class="demo" aria-hidden="true">
+                <div class="demo-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="demo-title">script.js — Editor</span></div>
+                <pre><code><span class="tk-kw">const</span> app = <span class="tk-str">"Krox Edit"</span>;
+<span class="tk-kw">function</span> <span class="tk-fn">greet</span>(name) {
+  <span class="tk-kw">return</span> <span class="tk-str">"Hello, "</span> + name;
+}
+console.<span class="tk-fn">log</span>(greet(app));<span class="caret"></span></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="jstep flip">
+            <div class="jtext">
+              <span class="jlabel" data-i18n="jL2">ধাপ ২</span>
+              <h3 data-i18n="j2t">Run করলেই এরর ধরা পড়ে</h3>
+              <p data-i18n="j2p">কোডে ভুল থাকলে Diagnostic স্ক্রিনে লাইন নম্বরসহ সব এরর সাজানো থাকে। আসল কোডের ভুল আর লিংক/নেটওয়ার্কের সমস্যা (যেমন 404) আলাদা করে লেখা থাকে — কোনটা code bug, কোনটা নয়।</p>
+            </div>
+            <div class="jdemo">
+              <div class="demo" aria-hidden="true">
+                <div class="demo-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="demo-title">Diagnostics — index.html</span></div>
+                <div class="diag-list">
+                  <div class="diag-row"><span class="dtag">[ERROR Ln 3:14]</span><span>Unclosed tag &lt;h1&gt;</span></div>
+                  <div class="diag-row"><span class="dtag">[ERROR Ln 5:3]</span><span>Missing closing tag &lt;/p&gt;</span></div>
+                  <div class="diag-row warn"><span class="dtag">[HTTP 404]</span><span>hero.png — Not a code bug (link/resource error)</span></div>
+                </div>
+                <div class="diag-foot">Tap an error to open AI Bug Fixer →</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="jstep">
+            <div class="jtext">
+              <span class="jlabel" data-i18n="jL3">ধাপ ৩</span>
+              <h3 data-i18n="j3t">এররে চাপ দিন — AI ঠিক করে দেবে</h3>
+              <p data-i18n="j3p">এরর লাইনে চাপ দিলেই AI Bug Fixer খুলে যায়। AI শুধু ভুল লাইনটার ঠিক সংস্করণ সাজিয়ে দেয় — Find-এ আসল কোড, Replace-এ প্রস্তাবিত ঠিক কোড। চাইলে নিজে বদলেও Confirm করতে পারবেন।</p>
+            </div>
+            <div class="jdemo">
+              <div class="demo" aria-hidden="true">
+                <div class="demo-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="demo-title">AI Bug Fixer</span></div>
+                <div class="fixer-body">
+                  <div class="provider-row">
+                    <span class="provider-chip">Groq ★ Recommended</span>
+                    <span class="provider-model">openai/gpt-oss-120b</span>
+                  </div>
+                  <p class="fix-label">FIND</p>
+                  <div class="fix-box bad">&lt;h1&gt;Hello, Krox Edit!<span class="missing"> ← missing &lt;/h1&gt;</span></div>
+                  <p class="fix-label">REPLACE</p>
+                  <div class="fix-box good">&lt;h1&gt;Hello, Krox Edit!&lt;/h1&gt;</div>
+                  <div class="fix-btns">
+                    <span class="fix-btn main">Confirm Replace</span>
+                    <span class="fix-btn alt">Run &amp; Check</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="jstep flip">
+            <div class="jtext">
+              <span class="jlabel" data-i18n="jL4">ধাপ ৪</span>
+              <h3 data-i18n="j4t">Run &amp; Check — সবুজ সিগন্যাল</h3>
+              <p data-i18n="j4p">ঠিক করা কোডটা নিজে নিজেই আবার যাচাই হয়ে যায়। আর কোনো ভুল না থাকলে console-এ সবুজ লেখা ওঠে — “No further errors found”।</p>
+            </div>
+            <div class="jdemo">
+              <div class="demo" aria-hidden="true">
+                <div class="demo-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="demo-title">Preview — index.html</span></div>
+                <div class="preview-body">
+                  <p class="pv-h">Hello, Krox Edit!</p>
+                  <p class="pv-p">Code on your phone</p>
+                  <span class="pv-btn">Run</span>
+                </div>
+                <div class="console"><span class="lbl">Console</span><span id="runConsoleMsg" class="ok">✓ No further errors found</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="band-dark" id="features">
+      <div class="wrap">
+        <h2><span class="bar" aria-hidden="true"></span><span data-i18n="featTitle">যা যা করতে পারবেন</span></h2>
         <p class="sec-sub" data-i18n="featSub">একটা ছোট্ট অ্যাপে পুরো কোডিং পরিবেশ — লেখা, চালানো, ভুল ধরা আর ঠিক করা, সবই ফোনে।</p>
         <div class="grid">
           <div class="card">
@@ -456,10 +832,10 @@
       </div>
     </section>
 
-    <!-- How it works -->
-    <section class="band-dark" id="how">
+    <!-- Get started -->
+    <section id="how">
       <div class="wrap">
-        <h2 data-i18n="howTitle">মাত্র ৩ ধাপে শুরু করুন</h2>
+        <h2><span class="bar" aria-hidden="true"></span><span data-i18n="howTitle">মাত্র ৩ ধাপে শুরু করুন</span></h2>
         <p class="sec-sub" data-i18n="howSub">ডাউনলোড থেকে প্রথম কোড চালানো — দুই মিনিটের ব্যাপার।</p>
         <div class="steps">
           <div class="card step">
@@ -482,9 +858,9 @@
     </section>
 
     <!-- Setup -->
-    <section id="setup">
+    <section class="band-dark" id="setup">
       <div class="wrap">
-        <h2 data-i18n="setupTitle">AI Bug Fixer সেটআপ</h2>
+        <h2><span class="bar" aria-hidden="true"></span><span data-i18n="setupTitle">AI Bug Fixer সেটআপ</span></h2>
         <p class="sec-sub" data-i18n="setupSub">AI ফিচারটা চলে আপনার নিজের ফ্রি API key দিয়ে — কোনো টাকা লাগে না, key-টা থাকে আপনার ফোনেই। কার্ডে চাপ দিলে ধাপগুলো খুলবে।</p>
         <details class="acc">
           <summary><span data-i18n="acc1t">১. Provider বেছে নিন</span> <span class="tag" data-i18n="tagFree">ফ্রি</span></summary>
@@ -505,9 +881,9 @@
     </section>
 
     <!-- FAQ -->
-    <section class="band-dark" id="faq">
+    <section id="faq">
       <div class="wrap">
-        <h2 data-i18n="faqTitle">সাধারণ জিজ্ঞাসা</h2>
+        <h2><span class="bar" aria-hidden="true"></span><span data-i18n="faqTitle">সাধারণ জিজ্ঞাসা</span></h2>
         <p class="sec-sub" data-i18n="faqSub">সবচেয়ে বেশি যেসব প্রশ্ন আসে।</p>
         <details class="acc">
           <summary data-i18n="q1">কম্পিউটার লাগবে কি?</summary>
@@ -546,7 +922,7 @@
     <!-- Final CTA -->
     <section class="final" id="download">
       <div class="wrap">
-        <h2 data-i18n="finalTitle">এখনই শুরু করুন</h2>
+        <h2><span class="bar" aria-hidden="true"></span><span data-i18n="finalTitle">এখনই শুরু করুন</span></h2>
         <p class="sec-sub" data-i18n="finalSub">ডাউনলোড করুন। দুই মিনিটে সেটআপ শেষ।</p>
         <a class="btn btn-primary" href="KroxEdit_v2.0.apk" download>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 21h16"/></svg>
@@ -572,30 +948,249 @@
     <script>
       (function () {
         var els = Array.prototype.slice.call(
-          document.querySelectorAll(".card, details.acc, .codewin")
+          document.querySelectorAll(".card, details.acc, .jstep, .jdemo, section h2, .sec-sub")
         );
         if (!els.length) return;
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // ধাপ ৪-এর demo: স্ক্রলে এলে console-এ Checking… → সবুজ OK
+        var runMsg = document.getElementById("runConsoleMsg");
+        var runPlayed = false;
+        var runTimer = null;
+        function playRunDemo() {
+          if (runPlayed || !runMsg) return;
+          runPlayed = true;
+          if (reduceMotion) return;
+          runMsg.className = "checking";
+          runMsg.innerHTML = "<span class=\"pulse-dot\"></span>Checking code…";
+          runTimer = setTimeout(function () {
+            runTimer = null;
+            runMsg.className = "ok";
+            runMsg.textContent = "✓ No further errors found";
+          }, 1200);
+        }
+        function resetRunDemo() {
+          if (runTimer) { clearTimeout(runTimer); runTimer = null; }
+          runPlayed = false;
+          if (runMsg) {
+            runMsg.className = "ok";
+            runMsg.textContent = "✓ No further errors found";
+          }
+        }
+
         if (reduceMotion || !("IntersectionObserver" in window)) {
+          if (window.__revealFailsafe) clearTimeout(window.__revealFailsafe);
           els.forEach(function (el) { el.classList.add("inview"); });
           return;
         }
         // একই সারির কার্ডগুলো একটু পর পর ভেসে উঠবে (stagger)
         var counts = new Map();
         els.forEach(function (el) {
+          if (el.classList.contains("jstep") || el.classList.contains("jdemo")) return;
           var i = counts.get(el.parentElement) || 0;
           counts.set(el.parentElement, i + 1);
-          el.style.transitionDelay = Math.min(i, 4) * 80 + "ms";
+          el.style.transitionDelay = Math.min(i, 4) * 110 + "ms";
         });
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("inview");
-              io.unobserve(entry.target);
-            }
+        var revealIO, resetIO;
+        try {
+          // Reveal observer: এলিমেন্ট স্ক্রিনে ঢুকলেই ভেসে ওঠার অ্যানিমেশন চলবে
+          revealIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("inview");
+                if (runMsg && entry.target.contains(runMsg)) playRunDemo();
+              }
+            });
+          }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+          // Reset observer: এলিমেন্ট viewport থেকে পুরোপুরি বেরিয়ে গেলেই reveal
+          // অবস্থা রিসেট — ফলে আবার স্ক্রিনে ঢুকলেই অ্যানিমেশন আবার চলবে, যতবারই হোক।
+          // কেউ unobserve হয় না, তাই replay কখনো বন্ধ হয় না।
+          resetIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) {
+                entry.target.classList.remove("inview");
+                if (runMsg && entry.target.contains(runMsg)) resetRunDemo();
+              }
+            });
+          }, { threshold: 0 });
+        } catch (err) {
+          // Observer তৈরি fail হলে সব কন্টেন্ট সরাসরি দেখিয়ে দাও — কিছু লুকিয়ে নয়
+          if (window.__revealFailsafe) clearTimeout(window.__revealFailsafe);
+          els.forEach(function (el) { el.classList.add("inview"); });
+          return;
+        }
+        els.forEach(function (el) { revealIO.observe(el); resetIO.observe(el); });
+        // Observer ঠিকঠাক চালু হয়ে গেছে — head-এর failsafe টাইমার আর দরকার নেই
+        if (window.__revealFailsafe) clearTimeout(window.__revealFailsafe);
+
+      })();
+    </script>
+    <script>
+      (function () {
+        // ---------- Hero editor: অটো-টাইপিং (HTML → JavaScript → Python → SVG) ----------
+        var codeEl = document.getElementById("typedCode");
+        if (!codeEl) return;
+        var gutter = document.getElementById("gutter");
+        var consoleMsg = document.getElementById("consoleMsg");
+        var statusPos = document.getElementById("statusPos");
+        var statusLang = document.getElementById("statusLang");
+        var tabs = Array.prototype.slice.call(document.querySelectorAll(".file-tab"));
+        // প্রতিটা snippet: ৬ লাইন, [লেখা, রঙের ক্লাস] অংশে ভাগ করা
+        var SNIPPETS = [
+          {
+            lang: "HTML",
+            lines: [
+              [["<!DOCTYPE html>", "tk-dim"]],
+              [["<html>", "tk-tag"], ["<body>", "tk-tag"]],
+              [["  "], ["<h1>", "tk-tag"], ["Hello, Krox Edit!", "tk-text"], ["</h1>", "tk-tag"]],
+              [["  "], ["<p>", "tk-tag"], ["Code on your phone", "tk-text"], ["</p>", "tk-tag"]],
+              [["  "], ["<button>", "tk-tag"], ["Run", "tk-text"], ["</button>", "tk-tag"]],
+              [["</body>", "tk-tag"], ["</html>", "tk-tag"]]
+            ]
+          },
+          {
+            lang: "JavaScript",
+            lines: [
+              [["// script.js", "tk-com"]],
+              [["const", "tk-kw"], [" app = "], ["\"Krox Edit\"", "tk-str"], [";"]],
+              [["function", "tk-kw"], [" "], ["greet", "tk-fn"], ["(name) {"]],
+              [["  "], ["return", "tk-kw"], [" "], ["\"Hello, \"", "tk-str"], [" + name;"]],
+              [["}"]],
+              [["console."], ["log", "tk-fn"], ["(greet(app));"]]
+            ]
+          },
+          {
+            lang: "Python",
+            lines: [
+              [["# main.py", "tk-com"]],
+              [["name = "], ["\"Krox Edit\"", "tk-str"]],
+              [["def", "tk-kw"], [" "], ["greet", "tk-fn"], ["(user):"]],
+              [["    "], ["return", "tk-kw"], [" "], ["f\"Hello, {user}!\"", "tk-str"]],
+              [["print", "tk-fn"], ["(greet(name))"]],
+              [["print", "tk-fn"], ["("], ["\"Ready to code\"", "tk-str"], [")"]]
+            ]
+          },
+          {
+            lang: "SVG",
+            lines: [
+              [["<svg", "tk-tag"], [" "], ["viewBox", "tk-attr"], ["="], ["\"0 0 100 100\"", "tk-str"], [">", "tk-tag"]],
+              [["  "], ["<rect", "tk-tag"], [" "], ["x", "tk-attr"], ["="], ["\"8\"", "tk-str"], [" "], ["y", "tk-attr"], ["="], ["\"8\"", "tk-str"], [" "], ["width", "tk-attr"], ["="], ["\"84\"", "tk-str"]],
+              [["        "], ["height", "tk-attr"], ["="], ["\"84\"", "tk-str"], [" "], ["rx", "tk-attr"], ["="], ["\"18\"", "tk-str"], [" />", "tk-tag"]],
+              [["  "], ["<circle", "tk-tag"], [" "], ["cx", "tk-attr"], ["="], ["\"50\"", "tk-str"], [" "], ["cy", "tk-attr"], ["="], ["\"50\"", "tk-str"], [" "], ["r", "tk-attr"], ["="], ["\"20\"", "tk-str"], [" />", "tk-tag"]],
+              [["  "], ["<text", "tk-tag"], [" "], ["x", "tk-attr"], ["="], ["\"50\"", "tk-str"], [" "], ["y", "tk-attr"], ["="], ["\"57\"", "tk-str"], [">", "tk-tag"], ["K", "tk-text"], ["</text>", "tk-tag"]],
+              [["</svg>", "tk-tag"]]
+            ]
+          }
+        ];
+        function esc(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+        function totalChars(sn) {
+          var t = 0;
+          sn.lines.forEach(function (line, i) {
+            line.forEach(function (seg) { t += seg[0].length; });
+            if (i < sn.lines.length - 1) t += 1;
           });
-        }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-        els.forEach(function (el) { io.observe(el); });
+          return t;
+        }
+        function render(sn, count) {
+          var remaining = count, out = [], caretLine = 0, caretCol = 0;
+          for (var li = 0; li < sn.lines.length; li++) {
+            if (li > 0) {
+              if (remaining <= 0) break;
+              remaining--;
+            }
+            var lineHtml = "", col = 0, segs = sn.lines[li];
+            for (var si = 0; si < segs.length; si++) {
+              if (remaining <= 0) break;
+              var text = segs[si][0], cls = segs[si][1];
+              var take = Math.min(text.length, remaining);
+              var part = text.slice(0, take);
+              lineHtml += cls ? "<span class=\"" + cls + "\">" + esc(part) + "</span>" : esc(part);
+              remaining -= take; col += take;
+            }
+            out.push(lineHtml); caretLine = li; caretCol = col;
+          }
+          if (!out.length) out.push("");
+          codeEl.innerHTML = out.join("\n");
+          if (gutter) {
+            var g = "";
+            for (var n = 1; n <= sn.lines.length; n++) {
+              g += "<span class=\"" + (n - 1 === caretLine ? "cur" : "") + "\">" + n + "</span>";
+            }
+            gutter.innerHTML = g;
+          }
+          if (statusPos) statusPos.textContent = "Ln " + (caretLine + 1) + ", Col " + (caretCol + 1);
+        }
+        function setChecking() {
+          if (!consoleMsg) return;
+          consoleMsg.className = "checking";
+          consoleMsg.innerHTML = "<span class=\"pulse-dot\"></span>Checking code…";
+        }
+        function setOk() {
+          if (!consoleMsg) return;
+          consoleMsg.className = "ok";
+          consoleMsg.textContent = "✓ No further errors found";
+        }
+        function activateTab(i) {
+          tabs.forEach(function (t, ti) {
+            var on = ti === i;
+            t.classList.toggle("active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          if (statusLang) statusLang.textContent = SNIPPETS[i].lang;
+        }
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var idx = 0, count = 0, phase = "typing", timer = null;
+        function showSnippet(i, full) {
+          idx = i;
+          activateTab(i);
+          count = full ? totalChars(SNIPPETS[i]) : 0;
+          render(SNIPPETS[i], count);
+          if (full) setOk(); else setChecking();
+        }
+        function tick() {
+          if (document.hidden) { timer = setTimeout(tick, 400); return; }
+          var sn = SNIPPETS[idx], total = totalChars(sn);
+          if (phase === "typing") {
+            count++;
+            render(sn, count);
+            if (count >= total) {
+              phase = "pause"; setOk();
+              timer = setTimeout(tick, 2400);
+              return;
+            }
+            timer = setTimeout(tick, 34);
+          } else if (phase === "pause") {
+            phase = "deleting";
+            timer = setTimeout(tick, 40);
+          } else {
+            count = Math.max(0, count - 5);
+            render(sn, count);
+            if (count <= 0) {
+              showSnippet((idx + 1) % SNIPPETS.length, false);
+              phase = "typing";
+              timer = setTimeout(tick, 380);
+              return;
+            }
+            timer = setTimeout(tick, 16);
+          }
+        }
+        tabs.forEach(function (t, ti) {
+          t.addEventListener("click", function () {
+            if (reduceMotion) { showSnippet(ti, true); return; }
+            if (timer) clearTimeout(timer);
+            phase = "typing";
+            showSnippet(ti, false);
+            timer = setTimeout(tick, 200);
+          });
+        });
+        if (reduceMotion) {
+          showSnippet(0, true);
+          return;
+        }
+        showSnippet(0, false);
+        timer = setTimeout(tick, 500);
       })();
     </script>
     <script>
@@ -614,11 +1209,12 @@
             ogDesc: "Android-এর জন্য কোড এডিটর: ৩৪টি ভাষা, লাইভ প্রিভিউ, স্মার্ট এরর চেক ও AI Bug Fixer। ভার্সন 2.0 • মাত্র 5.5 MB • Android 6.0+",
             navLabel: "পেজের অংশসমূহ",
             langLabel: "ভাষা বেছে নিন",
+            navJourney: "গল্প",
             navFeatures: "ফিচার",
-            navHow: "কীভাবে",
             navSetup: "সেটআপ",
             navFaq: "জিজ্ঞাসা",
             navDownload: "ডাউনলোড",
+            dlCountLabel: "সর্বমোট ডাউনলোড",
             chip: "নতুন · ভার্সন 2.0 — AI Bug Fixer-সহ",
             heroTitle: "ফোনেই কোড লিখুন,<br />ভুল ঠিক করবে <span class=\"accent\">AI</span>",
             heroSub: "কম্পিউটার ছাড়াই Android ফোনে কোড লিখুন। Run করলেই লাইভ প্রিভিউ, ভুল ধরা পড়বে সাথে সাথে — আর AI Bug Fixer ঠিক করে দেবে।",
@@ -626,6 +1222,20 @@
             ctaHow: "কীভাবে কাজ করে",
             metaLine: "ভার্সন <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b>",
             heroNote: "বোতামে চাপ দিলেই APK ফাইলটা <b>সরাসরি এই পেজ থেকেই</b> আপনার ফোনে ডাউনলোড হতে শুরু করবে — Drive খুলবে না, Gmail-এ লগইনও লাগবে না। ডাউনলোড শেষ হলে ফাইলটা খুলে ইনস্টল করুন; Android অনুমতি চাইলে দিয়ে দিন।",
+            jTitle: "একটা কোডের যাত্রা",
+            jSub: "স্ক্রল করুন আর দেখুন — Krox Edit-এ কোড লেখা থেকে Run করা পর্যন্ত পুরো পথটা কেমন হয়।",
+            jL1: "ধাপ ১",
+            j1t: "এডিটরে কোড লিখুন",
+            j1p: "ভাষা বেছে নিন — সিনট্যাক্স হাইলাইটিং আর অটোকমপ্লিট লেখার সাথে সাথে সাহায্য করবে। লাইন নম্বরসহ পরিষ্কার এডিটর, ঠিক কম্পিউটারের মতোই।",
+            jL2: "ধাপ ২",
+            j2t: "Run করলেই এরর ধরা পড়ে",
+            j2p: "কোডে ভুল থাকলে Diagnostic স্ক্রিনে লাইন নম্বরসহ সব এরর সাজানো থাকে। আসল কোডের ভুল আর লিংক/নেটওয়ার্কের সমস্যা (যেমন 404) আলাদা করে লেখা থাকে — কোনটা code bug, কোনটা নয়।",
+            jL3: "ধাপ ৩",
+            j3t: "এররে চাপ দিন — AI ঠিক করে দেবে",
+            j3p: "এরর লাইনে চাপ দিলেই AI Bug Fixer খুলে যায়। AI শুধু ভুল লাইনটার ঠিক সংস্করণ সাজিয়ে দেয় — Find-এ আসল কোড, Replace-এ প্রস্তাবিত ঠিক কোড। চাইলে নিজে বদলেও Confirm করতে পারবেন।",
+            jL4: "ধাপ ৪",
+            j4t: "Run & Check — সবুজ সিগন্যাল",
+            j4p: "ঠিক করা কোডটা নিজে নিজেই আবার যাচাই হয়ে যায়। আর কোনো ভুল না থাকলে console-এ সবুজ লেখা ওঠে — “No further errors found”।",
             featTitle: "যা যা করতে পারবেন",
             featSub: "একটা ছোট্ট অ্যাপে পুরো কোডিং পরিবেশ — লেখা, চালানো, ভুল ধরা আর ঠিক করা, সবই ফোনে।",
             f1t: "৩৪টি ভাষা",
@@ -686,11 +1296,12 @@
             ogDesc: "A code editor for Android: 34 languages, live preview, smart error check and AI Bug Fixer. Version 2.0 • Just 5.5 MB • Android 6.0+",
             navLabel: "Page sections",
             langLabel: "Choose language",
+            navJourney: "Story",
             navFeatures: "Features",
-            navHow: "How it works",
             navSetup: "Setup",
             navFaq: "FAQ",
             navDownload: "Download",
+            dlCountLabel: "Total downloads",
             chip: "New · Version 2.0 — with AI Bug Fixer",
             heroTitle: "Write code on your phone,<br />let <span class=\"accent\">AI</span> fix the bugs",
             heroSub: "Write code on your Android phone — no computer needed. Hit Run for an instant live preview, errors are caught right away, and the AI Bug Fixer fixes them for you.",
@@ -698,6 +1309,20 @@
             ctaHow: "How it works",
             metaLine: "Version <b>2.0</b> • <b>5.5 MB</b> • Android <b>6.0+</b>",
             heroNote: "Tap the button and the APK starts downloading to your phone <b>directly from this page</b> — no Drive, no Gmail sign-in. When it finishes, open the file and install it; allow permission if Android asks.",
+            jTitle: "The journey of one piece of code",
+            jSub: "Scroll and watch the whole path — from writing code in Krox Edit to running it.",
+            jL1: "Step 1",
+            j1t: "Write code in the editor",
+            j1p: "Pick a language — syntax highlighting and autocomplete help as you type. A clean editor with line numbers, just like on a computer.",
+            jL2: "Step 2",
+            j2t: "Run it — errors are caught",
+            j2p: "If there's a mistake, the Diagnostic screen lists every error with its line number. Real code bugs and link/network problems (like a 404) are labelled separately — so you know what is a code bug and what is not.",
+            jL3: "Step 3",
+            j3t: "Tap the error — AI fixes it",
+            j3p: "Tap an error line and the AI Bug Fixer opens. The AI prepares the corrected version of just that line — the original code in Find, the suggested fix in Replace. You can edit it yourself before you Confirm.",
+            jL4: "Step 4",
+            j4t: "Run & Check — the green signal",
+            j4p: "The fixed code is checked again automatically. If nothing is wrong anymore, the console lights up green: “No further errors found”.",
             featTitle: "Everything you can do",
             featSub: "A complete coding environment in one small app — write, run, catch errors and fix them, all on your phone.",
             f1t: "34 languages",
@@ -758,11 +1383,12 @@
             ogDesc: "Um editor de código para Android: 34 linguagens, visualização ao vivo, verificação inteligente de erros e AI Bug Fixer. Versão 2.0 • Só 5,5 MB • Android 6.0+",
             navLabel: "Seções da página",
             langLabel: "Escolher idioma",
+            navJourney: "História",
             navFeatures: "Recursos",
-            navHow: "Como funciona",
             navSetup: "Configuração",
             navFaq: "Perguntas",
             navDownload: "Baixar",
+            dlCountLabel: "Downloads totais",
             chip: "Novo · Versão 2.0 — com AI Bug Fixer",
             heroTitle: "Programe no celular,<br />a <span class=\"accent\">IA</span> corrige os erros",
             heroSub: "Programe no seu celular Android — sem computador. Toque em Run e veja a visualização ao vivo na hora; os erros são detectados imediatamente e o AI Bug Fixer os corrige para você.",
@@ -770,6 +1396,20 @@
             ctaHow: "Como funciona",
             metaLine: "Versão <b>2.0</b> • <b>5,5 MB</b> • Android <b>6.0+</b>",
             heroNote: "Toque no botão e o APK começa a baixar para o seu celular <b>diretamente desta página</b> — sem Drive, sem login no Gmail. Ao terminar, abra o arquivo e instale; conceda a permissão se o Android pedir.",
+            jTitle: "A jornada de um código",
+            jSub: "Role e veja o caminho completo — de escrever o código no Krox Edit até executá-lo.",
+            jL1: "Passo 1",
+            j1t: "Escreva o código no editor",
+            j1p: "Escolha uma linguagem — o destaque de sintaxe e o preenchimento automático ajudam enquanto você digita. Um editor limpo, com números de linha, igual ao do computador.",
+            jL2: "Passo 2",
+            j2t: "Execute — os erros são detectados",
+            j2p: "Se houver um erro no código, a tela de Diagnóstico lista todos os erros com o número da linha. Erros reais de código e problemas de link/rede (como um 404) aparecem separados — você sabe o que é erro de código e o que não é.",
+            jL3: "Passo 3",
+            j3t: "Toque no erro — a IA corrige",
+            j3p: "Ao tocar em uma linha de erro, o AI Bug Fixer abre na hora. A IA prepara a versão corrigida só daquela linha — no campo Find fica o código original e no Replace, a correção sugerida. Você pode editar antes de confirmar.",
+            jL4: "Passo 4",
+            j4t: "Run & Check — o sinal verde",
+            j4p: "O código corrigido é verificado de novo automaticamente. Se não restar nenhum erro, o console mostra em verde: “No further errors found”.",
             featTitle: "Tudo o que você pode fazer",
             featSub: "Um ambiente de programação completo em um único app pequeno — escrever, executar, detectar erros e corrigi-los, tudo no celular.",
             f1t: "34 linguagens",
@@ -830,11 +1470,12 @@
             ogDesc: "Un editor de código para Android: 34 lenguajes, vista previa en vivo, revisión inteligente de errores y AI Bug Fixer. Versión 2.0 • Solo 5,5 MB • Android 6.0+",
             navLabel: "Secciones de la página",
             langLabel: "Elegir idioma",
+            navJourney: "Historia",
             navFeatures: "Funciones",
-            navHow: "Cómo funciona",
             navSetup: "Configuración",
             navFaq: "Preguntas",
             navDownload: "Descargar",
+            dlCountLabel: "Descargas totales",
             chip: "Nuevo · Versión 2.0 — con AI Bug Fixer",
             heroTitle: "Programa en tu teléfono,<br />la <span class=\"accent\">IA</span> corrige los errores",
             heroSub: "Programa en tu teléfono Android, sin computadora. Pulsa Run y mira la vista previa en vivo al instante; los errores se detectan de inmediato y el AI Bug Fixer los corrige por ti.",
@@ -842,6 +1483,20 @@
             ctaHow: "Cómo funciona",
             metaLine: "Versión <b>2.0</b> • <b>5,5 MB</b> • Android <b>6.0+</b>",
             heroNote: "Pulsa el botón y el APK empezará a descargarse en tu teléfono <b>directamente desde esta página</b>: sin Drive y sin iniciar sesión en Gmail. Cuando termine, abre el archivo e instálalo; concede el permiso si Android lo pide.",
+            jTitle: "El viaje de un código",
+            jSub: "Desplázate y mira el recorrido completo: desde escribir el código en Krox Edit hasta ejecutarlo.",
+            jL1: "Paso 1",
+            j1t: "Escribe el código en el editor",
+            j1p: "Elige un lenguaje: el resaltado de sintaxis y el autocompletado te ayudan mientras escribes. Un editor limpio, con números de línea, igual que en la computadora.",
+            jL2: "Paso 2",
+            j2t: "Ejecútalo: los errores se detectan",
+            j2p: "Si hay un error en el código, la pantalla de Diagnóstico lista todos los errores con el número de línea. Los errores reales de código y los problemas de enlaces/red (como un 404) aparecen por separado: sabes qué es un error de código y qué no.",
+            jL3: "Paso 3",
+            j3t: "Toca el error: la IA lo corrige",
+            j3p: "Al tocar una línea de error, el AI Bug Fixer se abre al instante. La IA prepara la versión corregida solo de esa línea: en Find queda el código original y en Replace, la corrección sugerida. Puedes editarla antes de confirmar.",
+            jL4: "Paso 4",
+            j4t: "Run & Check: la señal verde",
+            j4p: "El código corregido se verifica de nuevo automáticamente. Si no queda ningún error, la consola muestra en verde: «No further errors found».",
             featTitle: "Todo lo que puedes hacer",
             featSub: "Un entorno de programación completo en una sola app pequeña: escribir, ejecutar, detectar errores y corregirlos, todo en tu teléfono.",
             f1t: "34 lenguajes",
@@ -944,6 +1599,7 @@
           btn.setAttribute("aria-label", d.langLabel);
           curFull.textContent = LANGS[code].name;
           curCode.textContent = LANGS[code].code;
+          if (window.__kroxRenderDlCount) window.__kroxRenderDlCount(code);
         }
         function closeMenu() {
           switchEl.classList.remove("open");
@@ -975,6 +1631,48 @@
           if (e.key === "Escape") closeMenu();
         });
         setLang("bn");
+      })();
+    </script>
+    <script>
+      (function () {
+        // ---------- সর্বমোট ডাউনলোড: GitHub Releases API থেকে আসল সংখ্যা ----------
+        // সংখ্যা না পেলে (API fail / release বা asset এখনো নেই / মোট 0) চিপটা লুকানোই থাকে।
+        var chip = document.getElementById("dlCount");
+        var numEl = document.getElementById("dlCountNum");
+        if (!chip || !numEl || !window.fetch) return;
+        var total = null;
+        var LOCALES = { bn: "bn-BD", en: "en-US", pt: "pt-BR", es: "es-ES" };
+        window.__kroxRenderDlCount = function (lang) {
+          if (total == null) return;
+          try {
+            numEl.textContent = total.toLocaleString(LOCALES[lang] || "en-US");
+          } catch (e) {
+            numEl.textContent = String(total);
+          }
+          chip.hidden = false;
+        };
+        fetch("https://api.github.com/repos/shababxc/kroxedit-/releases", {
+          headers: { "Accept": "application/vnd.github+json" }
+        }).then(function (res) {
+          if (!res.ok) throw new Error("GitHub API " + res.status);
+          return res.json();
+        }).then(function (releases) {
+          if (!Array.isArray(releases)) return;
+          var sum = 0, found = false;
+          releases.forEach(function (rel) {
+            (rel.assets || []).forEach(function (asset) {
+              if (asset && asset.name === "KroxEdit_v2.0.apk" && typeof asset.download_count === "number") {
+                sum += asset.download_count;
+                found = true;
+              }
+            });
+          });
+          if (!found || sum <= 0) return;
+          total = sum;
+          window.__kroxRenderDlCount(document.documentElement.getAttribute("lang") || "bn");
+        }).catch(function () {
+          // API fail হলে কাউন্টার লুকানোই থাকবে — ভুল সংখ্যা দেখানো হবে না।
+        });
       })();
     </script>
 
