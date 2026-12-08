@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Privacy Policy — Krox Edit</title>
+    <meta name="description" content="Privacy Policy for Krox Edit (Krox Labs). Local-first code editor: what data stays on your phone, what the AI Bug Fixer sends to Google Gemini or Groq, and ads." />
+    <style>
+      :root {
+        --bg: #071426;
+        --bg-deep: #050b16;
+        --panel: rgba(148, 197, 255, 0.055);
+        --panel-border: rgba(148, 197, 255, 0.16);
+        --ink: #eef6ff;
+        --muted: #9db4d0;
+        --faint: #6e87a6;
+        --cyan: #38c6f4;
+        --cyan-soft: #7fdcff;
+        --btn-ink: #03263e;
+        --radius: 16px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--cyan-soft); }
+      .wrap { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Top bar (same as download page) ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(6, 17, 34, 0.88);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+      }
+      .topbar-in {
+        max-width: 800px; margin: 0 auto; padding: 10px 20px;
+        display: flex; align-items: center; gap: 14px;
+      }
+      .brand {
+        display: flex; align-items: center; gap: 10px; text-decoration: none;
+        margin-right: auto; min-height: 40px;
+      }
+      .brand svg { display: block; flex: none; }
+      .brand-text { display: flex; flex-direction: column; line-height: 1.12; }
+      .brand-name { font-family: "Roboto", sans-serif; font-size: 1.28rem; font-weight: 700; letter-spacing: 0.2px; color: var(--ink); }
+      .brand-name .w-edit { color: var(--cyan); }
+      .brand-sub { font-family: "Roboto", sans-serif; font-size: 0.72rem; font-weight: 400; color: var(--muted); }
+      .navlinks { display: flex; align-items: center; gap: 4px; }
+      .navlinks a {
+        color: var(--muted); text-decoration: none; font-weight: 500;
+        padding: 8px 10px; min-height: 40px; display: inline-flex; align-items: center;
+      }
+      .navlinks a:hover { color: var(--ink); }
+
+      /* ---------- Policy body ---------- */
+      main { padding: 36px 0 8px; }
+      h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 6px; }
+      .meta { color: var(--muted); font-size: 0.95rem; margin: 0 0 28px; }
+      .meta strong { color: var(--ink); font-weight: 600; }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin: 0 0 16px;
+      }
+      section h2 { font-size: 1.12rem; margin: 0 0 8px; }
+      section p { margin: 0; color: var(--ink); }
+      section p + p { margin-top: 10px; }
+      .provider-links { margin-top: 12px; font-size: 0.95rem; color: var(--muted); }
+      .provider-links a { margin-right: 16px; }
+
+      /* ---------- Footer (same as download page) ---------- */
+      footer { border-top: 1px solid rgba(148, 197, 255, 0.12); margin-top: 28px; }
+      .foot-in {
+        display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+        justify-content: space-between; padding: 20px 0 28px;
+        color: var(--muted); font-size: 0.92rem;
+      }
+      .foot-logo { display: inline-flex; }
+      @media (max-width: 560px) {
+        main { padding-top: 26px; }
+        h1 { font-size: 1.45rem; }
+        section { padding: 16px 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="/" aria-label="Krox Edit">
+          <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path fill="#E2ECF7" d="M10,2 L28,2 A8,8 0 0,1 36,10 L36,28 A8,8 0 0,1 28,36 L10,36 A8,8 0 0,1 2,28 L2,10 A8,8 0 0,1 10,2 Z"/><path fill="#0EA5E9" d="M12.5,13.5 L6.5,19 L12.5,24.5 L14.4,22.6 L10.3,19 L14.4,15.4 Z"/><path fill="#1E3A8A" d="M16.5,9.5 L20,9.5 L20,28.5 L16.5,28.5 Z"/><path fill="#0284C7" d="M20,19 L27.5,9.5 L31.5,9.5 L23.5,19 L31.5,28.5 L27.5,28.5 Z"/></svg>
+          <span class="brand-text">
+            <span class="brand-name">Krox <span class="w-edit">Edit</span></span>
+            <span class="brand-sub">Code Editor</span>
+          </span>
+        </a>
+        <nav class="navlinks" aria-label="Site">
+          <a href="/">Download</a>
+          <a href="terms.html">Terms</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <h1>Privacy Policy for Krox Edit</h1>
+        <p class="meta">Last updated: <strong>December 2026</strong><br />
+        Developer / Brand: <strong>Krox Labs (Krox Edit)</strong><br />
+        Support Email: <a href="mailto:supportkroxlabs@gmail.com">supportkroxlabs@gmail.com</a></p>
+
+        <section>
+          <h2>1. Local-First Operation</h2>
+          <p>Krox Edit is built as a local-first code, text, and notes editor. Your files, code snippets, notes, editor preferences, language settings, and run history remain on your device unless you actively choose to export or share them. We do not run analytics or tracking in the app, and we do not require an account to use it.</p>
+        </section>
+
+        <section>
+          <h2>2. AI Bug Fixer — Third-Party Services</h2>
+          <p>The AI Bug Fixer is optional. When you choose to use it, the code and the error you send go directly from your device to the AI provider you selected — Google Gemini or Groq — using your own API key for that provider. Krox Labs does not receive, see, or store your code, your errors, or your API keys. Your API keys are stored encrypted on your device and are never sent to Krox Labs. Use of Google Gemini and Groq is subject to their own terms and privacy policies. You can use all other features of Krox Edit without ever using the AI Bug Fixer.</p>
+          <p class="provider-links">Provider privacy policies:
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>
+            <a href="https://groq.com/privacy-policy" target="_blank" rel="noopener">Groq Privacy Policy</a>
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Information &amp; Support Contact</h2>
+          <p>We do not require account registration to use core local editing features. If you contact us at <a href="mailto:supportkroxlabs@gmail.com">supportkroxlabs@gmail.com</a>, we receive your email address and the message details you send so we can assist you. Please do not send passwords or API keys by email.</p>
+        </section>
+
+        <section>
+          <h2>4. Permissions</h2>
+          <p>Krox Edit requests only two permissions: INTERNET and ACCESS_NETWORK_STATE, needed for the AI Bug Fixer, the update check, and ads. The app does not request storage permission. Files are opened, saved, or exported through Android's Storage Access Framework, which means you choose each file yourself and the app cannot browse your files on its own.</p>
+        </section>
+
+        <section>
+          <h2>5. Advertisements (Google AdMob)</h2>
+          <p>The app shows banner advertisements provided by Google AdMob. AdMob may collect and share device and advertising identifiers to show and measure ads, as described in Google's advertising privacy policy. If you use the ad-free option in the app, banner ads are hidden.</p>
+        </section>
+
+        <section>
+          <h2>6. Update Check</h2>
+          <p>To tell you when a new version is available, the app may check a version file on our website (kroxedit.vercel.app). That check sends no personal data, files, or API keys.</p>
+        </section>
+
+        <section>
+          <h2>7. Children's Privacy (Under 13)</h2>
+          <p>Krox Edit is not intended for children under 13, and we do not knowingly collect personal information from children. We do not collect personal data from users; however, if a child under 13 inadvertently, mistakenly, or voluntarily provides any personal information to us (for example, by sending an email or message without realizing), and we become aware that the person is under 13, we promptly delete that information. Parents or guardians who believe a child under 13 has shared information with us may contact <a href="mailto:supportkroxlabs@gmail.com">supportkroxlabs@gmail.com</a> for immediate deletion.</p>
+        </section>
+
+        <section>
+          <h2>8. Data Security</h2>
+          <p>Information sent by the AI Bug Fixer travels over an encrypted (HTTPS) connection to the provider you chose. Your API keys are stored encrypted on your device. No method of transmission or storage is completely secure, but we keep everything we can on your device so there is no Krox Labs server holding your data to breach.</p>
+        </section>
+
+        <section>
+          <h2>9. Policy Updates &amp; Contact</h2>
+          <p>We may update this Privacy Policy as the app evolves. For questions or complaints, contact <a href="mailto:supportkroxlabs@gmail.com">supportkroxlabs@gmail.com</a>.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap foot-in">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <span class="foot-logo">
+            <svg width="30" height="30" viewBox="0 0 38 38" aria-hidden="true"><path fill="#E2ECF7" d="M10,2 L28,2 A8,8 0 0,1 36,10 L36,28 A8,8 0 0,1 28,36 L10,36 A8,8 0 0,1 2,28 L2,10 A8,8 0 0,1 10,2 Z"/><path fill="#0EA5E9" d="M12.5,13.5 L6.5,19 L12.5,24.5 L14.4,22.6 L10.3,19 L14.4,15.4 Z"/><path fill="#1E3A8A" d="M16.5,9.5 L20,9.5 L20,28.5 L16.5,28.5 Z"/><path fill="#0284C7" d="M20,19 L27.5,9.5 L31.5,9.5 L23.5,19 L31.5,28.5 L27.5,28.5 Z"/></svg>
+          </span>
+          <span>· Krox Labs</span>
+        </span>
+        <span><a href="mailto:supportkroxlabs@gmail.com">supportkroxlabs@gmail.com</a> &nbsp;·&nbsp; © 2026 Krox Labs</span>
+      <span><a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="terms.html">Terms of Use</a></span>
+      </div>
+    </footer>
+  </body>
+</html>
